@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-29T10:31:27Z",
+  "updated_at": "2026-11-30T06:35:56Z",
   "accounts": [
     {
       "key": "tennis-schiri",
@@ -37,25 +37,25 @@
       "profile_url": "https://www.instagram.com/tennilo.app/",
       "posts": [
         {
+          "id": "18105704207418435",
+          "caption": "🎾 Vier Projekte. Eine Vision. TENNILO entsteht aus der Praxis für den Tennisalltag: Score, Tournament, Umpire und ClubDisplay. Am 14. Dezember um 10 Uhr soll unsere Founders-Kampagne auf Startnext in die Finanzierungsphase gehen. Entdecke schon jetzt das Projekt und begleite uns auf dem Weg. Alle Infos: tennilo.de/founders/ und startnext.com/tennilo-founders #TENNILO #TENNILOFounders #Tennis #Crowdfunding #Startnext #Vereinstennis",
+          "image": "assets/instagram/tennilo-1-18105704207418435.jpg",
+          "permalink": "https://www.instagram.com/reel/DgVOHuMobFg/",
+          "timestamp": "2026-11-29T16:07:17+0000"
+        },
+        {
           "id": "18254062984312915",
           "caption": "💶 Anwesend? Nenngeld bezahlt? Beides im Blick. Am Turniertag hat die Turnierleitung genug zu tun. Eine Teilnehmerliste hier, das eingesammelte Nenngeld dort – das muss einfacher gehen. In der aktuellen tennilo-Entwicklung bündeln wir Anwesenheit und Nenngeld in einer Übersicht. Unterschiedliche Beträge, zum Beispiel für Jugend und Erwachsene, sind dabei mitgedacht. Bezahlt wird vorerst ganz klassisch bar – so wie bei vielen Vereinsturnieren. 💬 Wie organisiert ihr Check-in und Nenngeld in eurem V",
-          "image": "assets/instagram/tennilo-1-18254062984312915.jpg",
+          "image": "assets/instagram/tennilo-2-18254062984312915.jpg",
           "permalink": "https://www.instagram.com/p/DgR4v0fCDgj/",
           "timestamp": "2026-11-28T09:02:56+0000"
         },
         {
           "id": "17920437852264009",
           "caption": "📺 Wer spielt gerade – und wer kommt als Nächstes? Bei Vereinsturnieren fragen sich nicht nur die Spielenden, sondern auch die Zuschauer ständig: Auf welchem Platz läuft welches Match? Wann geht es weiter? Deshalb arbeiten wir bei tennilo an einer Live-Ansicht für einen separaten Monitor: mit laufenden Paarungen, der nächsten Runde und einer Live-Tabelle. Der gezeigte Aufbau ist eine Illustration unseres Entwicklungskonzepts, kein fertiger App-Screenshot. 💬 Würdet ihr so eine Live-Anzeige im Vere",
-          "image": "assets/instagram/tennilo-2-17920437852264009.jpg",
+          "image": "assets/instagram/tennilo-3-17920437852264009.jpg",
           "permalink": "https://www.instagram.com/p/Df_3Q4XiItm/",
           "timestamp": "2026-11-21T09:03:58+0000"
-        },
-        {
-          "id": "18109006916361644",
-          "caption": "🎀 Schleifchenturnier – viel Spielspaß, aber oft auch viel Organisation! 🎾 Wer spielt mit wem? Wann beginnt die nächste Runde? Und wie behält die Turnierleitung den Überblick? Genau für solche geselligen Vereinsturniere entwickeln wir tennilo: weniger Zettelwirtschaft, mehr Zeit für Tennis und Gemeinschaft. 🏆 Das Schleifchenturnier ist eines der Turnierformate, an denen wir arbeiten. 💬 Habt ihr in eurem Verein schon ein Schleifchenturnier veranstaltet? Was müsste eine App dafür unbedingt können? ",
-          "image": "assets/instagram/tennilo-3-18109006916361644.jpg",
-          "permalink": "https://www.instagram.com/p/Dft1qlZit66/",
-          "timestamp": "2026-11-14T09:03:37+0000"
         }
       ]
     }
