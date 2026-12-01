@@ -15,7 +15,7 @@ for marker in ('type="email"','required','id="contact-form-status"','role="statu
  assert marker in html, f"Accessibility/fallback: {marker}"
 assert 'contact-form.js?v=1' in html and 'contact-form.css?v=1' in html
 assert 'fetch(' in js and 'credentials:\'same-origin\'' in js
-assert 'contact.php?token=1' in js and 'submit.disabled=false' in js
+assert 'kontakt.php?token=1' in js and 'submit.disabled=false' in js
 assert 'contactForm' not in js or 'querySelector' in js
 assert '.ts-contact-layout' in css and '@media(max-width:560px)' in css
 for check in ('hash_equals(', "session_set_cookie_params(", "'samesite'=>'Strict'", "contactValidEmail(", "contactValidMessage(", "mail('mw@tennis-schiri.de'", "if(!empty($_POST['website']))", "contactOriginAllowed()"):
