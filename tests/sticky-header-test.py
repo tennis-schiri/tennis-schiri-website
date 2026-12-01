@@ -18,6 +18,12 @@ if "scroll-padding-top:112px" not in css or "scroll-padding-top:93px" not in css
     raise SystemExit("Sprungmarken könnten hinter der fixierten Menüleiste verschwinden")
 if "max-height:calc(100dvh - 93px)" not in css:
     raise SystemExit("Mobiles Klappmenü muss bei kleinen Displays scrollbar bleiben")
+if ".site-head .nav a{white-space:nowrap;flex-shrink:0}" not in css:
+    raise SystemExit("Navigation darf 'Über mich' oder andere Menüpunkte nicht umbrechen")
+if "@media(min-width:851px) and (max-width:1540px)" not in css:
+    raise SystemExit("Klappmenü muss rechtzeitig vor einem Navigationsüberlauf einsetzen")
+if ".site-head .container.header-inner{max-width:1420px}" not in css:
+    raise SystemExit("Desktop-Navigation braucht eine breitere Kopfzeile")
 pages=sorted(ROOT.rglob("index.html"))+[ROOT/"turniere"/"termin.html"]
 if len(pages)!=17:
     raise SystemExit(f"Erwartet 17 Website-Dokumente, gefunden: {len(pages)}")
@@ -25,8 +31,8 @@ for page in pages:
     html=page.read_text(encoding="utf-8")
     if '<header class="site-head"' not in html:
         raise SystemExit("Website-Kopf fehlt: "+str(page))
-    if not re.search(r'site\.css\?v=[0-9]+(?:-[0-9]+)?', html):
-        raise SystemExit("Alte CSS-Cacheversion: "+str(page))
+    if 'site.css?v=20261201-2' not in html:
+        raise SystemExit("Navigation verwendet noch den alten CSS-Stand: "+str(page))
     if 'id="menu-toggle"' not in html or 'id="site-nav"' not in html:
         raise SystemExit("Mobiles Menü fehlt: "+str(page))
 print("Sticky Navigation: Desktop, Mobilmenü, Sprungmarken und 17 Seiten geprüft.")
