@@ -15,6 +15,8 @@ on:
       - 'public/assets/site.css'
       - 'public/assets/home-refresh.css'
       - 'public/assets/home-structure.css'
+      - 'public/assets/news-editorial.css'
+      - 'tests/news-editorial-test.py'
       - 'public/assets/home-refresh.js'
       - 'tests/home-layout-test.mjs'
       - 'tests/sticky-header-test.py'
@@ -87,3 +89,4 @@ jobs:
           python tests/sticky-header-test.py
           node --check public/assets/home-refresh.js
           node tests/home-layout-test.mjs
+          python tests/news-editorial-test.py

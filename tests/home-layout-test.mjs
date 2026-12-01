@@ -107,6 +107,8 @@ callbacks.hashchange();
 assert.equal(workshop.open,true,'Form heading deep link must work');
 assert.ok(html.indexOf('id="tennilo"')<html.indexOf('id="instagram"'),'Products should precede secondary social updates');
 assert.ok(html.includes('src="assets/projekte-clubdisplay-logo.png"'), 'ClubDisplay original wordmark must accompany Score branding');
+assert.ok(html.includes('class="home-news-grid news-dashboard"'), 'News must use the feature-plus-two layout');
+assert.ok(html.includes('assets/news-editorial.css?v=1'), 'News layout CSS must be loaded');
 assert.ok(html.includes('id="tennilo-founders"'), 'Founders campaign section missing below TENNILO projects');
 assert.ok(html.includes('href="https://tennilo.de/founders/"'), 'Official Founders link missing');
 assert.ok(html.includes('href="projekte/#founders"'), 'Founders movie/detail deep link missing');

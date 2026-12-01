@@ -150,7 +150,7 @@ jobs:
               "assets/branding/ts-logo-ball.png",
               "assets/branding/ts-favicon.png",
               "assets/back-to-top.js", "assets/privacy-consent.js",
-              "assets/home-refresh.css", "assets/home-structure.css", "assets/home-refresh.js", "assets/home-rule-question.js",
+              "assets/home-refresh.css", "assets/home-structure.css", "assets/news-editorial.css", "assets/home-refresh.js", "assets/home-rule-question.js",
               "assets/tournament-detail.css", "assets/tournament-detail.js",
               "assets/venues/ntc-93.png", "assets/venues/tc-blau-weiss-ahlbeck.png",
               "assets/venues/tc-rotation-friedrichsfelde.jpg",
@@ -217,6 +217,7 @@ jobs:
           node --check public/assets/home-refresh.js
           node --check public/assets/home-rule-question.js
           node tests/home-layout-test.mjs
+          python tests/news-editorial-test.py
           php -l public/turnierinfos.php
           php -l public/workshop-lib.php
           php -l public/workshop.php

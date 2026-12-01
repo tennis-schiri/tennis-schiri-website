@@ -78,6 +78,7 @@ jobs:
             public/assets/projekte-clubdisplay-logo.png \
             public/assets/home-refresh.css \
             public/assets/home-structure.css \
+            public/assets/news-editorial.css \
             public/assets/home-refresh.js \
             public/assets/home-rule-question.js \
             public/assets/nuliga-tournaments.js \
@@ -101,6 +102,7 @@ jobs:
             test -s "$file" || { echo "::error::Fehlende Datei: $file"; exit 1; }
           done
           python tests/projects-page-test.py
+          python tests/news-editorial-test.py
           for file in public/index.html public/*/index.html; do
             grep -qi 'noindex' "$file" || { echo "::error::noindex fehlt: $file"; exit 1; }
           done
@@ -135,6 +137,7 @@ jobs:
             public/assets/projekte-clubdisplay-logo.png \
             public/assets/home-refresh.css \
             public/assets/home-structure.css \
+            public/assets/news-editorial.css \
             public/assets/home-refresh.js \
             public/assets/home-rule-question.js \
             public/assets/nuliga-tournaments.js \

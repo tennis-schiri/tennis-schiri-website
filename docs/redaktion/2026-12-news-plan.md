@@ -1,0 +1,25 @@
+# Redaktionsplan Dezember 2026 – tennis-schiri.de
+
+**Stand:** 1. Dezember 2026. **Status:** Redaktionelle Planung; keine automatische Veröffentlichung.
+
+## Geplante Meldungen
+
+| Geplant | Thema | Status / Voraussetzungen |
+| --- | --- | --- |
+| 02.12.2026 | Zwischen Weihnachten und Neujahr: SUNBALL TENNIS Winter-LK-Cup am 27.12. in Bad Saarow | **FREIGABE AUSSTEHEND**. Artikeltext ausschließlich im Chat zur Abstimmung; kein Upload oder Publizieren ohne ausdrückliche Freigabe. Meldeschluss laut derzeitiger Website: 25.12., 18 Uhr. |
+| 07.–08.12.2026 | ClubDisplay: von der Idee zum Vereinsterminal | **VORGEMERKT**. Nach der für 06.12. vorgesehenen Vereinsdemo nur tatsächliche Ergebnisse und Erfahrungen veröffentlichen. |
+| 11.12.2026 | TENNILO Founders: vier Projekte und eine gemeinsame Vision | **VORGEMERKT**. Geplanter Finanzierungsstart 14.12., 10 Uhr, vorbehaltlich Startnext-Freigabe; keine aktiven Zahlungsansprüche behaupten. |
+| 16.12.2026 | Der Schiri entscheidet! Fünf Regelsituationen aus der Praxis | **VORGEMERKT**. Offizielle ITF-/DTB-Regelquellen und Formulierungen vor Veröffentlichung prüfen. |
+| 20.12.2026 | Ausblick 2027: LK-Cups, Mixed und Regelworkshop | **VORGEMERKT**. Stand der Ausschreibungen und Anmeldelinks vorher erneut prüfen. |
+
+## Regeln für die Veröffentlichung
+
+- Das Datum in der News-Meldung ist das tatsächliche Veröffentlichungsdatum, kein fiktiver Termin.
+- Texte, die noch nicht freigegeben sind, bleiben außerhalb von `public/` und damit außerhalb des Website-Deployments.
+- **Der Artikel für den 2. Dezember wird ausdrücklich erst nach schriftlicher Freigabe veröffentlicht.**
+- Der Homepage-Bereich zeigt die neueste tatsächlich veröffentlichte Meldung groß sowie zwei kompakte Hinweise. Bis zum ersten Dezember-Artikel bestehen diese aus dem November-Relaunch, dem Livescore-Beitrag vom Juni und dem bestätigten Regelworkshop-Termin.
+- Neue Artikel zuerst chronologisch auf `public/aktuelles/index.html` einfügen, danach die Teaser auf `public/index.html` aktualisieren; die Testdatei `tests/news-editorial-test.py` entsprechend dem genehmigten Stand anpassen.
+- Nach jeder freigegebenen Websiteänderung den manuellen Live-Upload verwenden:
+  https://github.com/tennis-schiri/tennis-schiri-website/actions/workflows/deploy-live.yml
+
+Keine zeitgesteuerte Veröffentlichung oder Versendung ist eingerichtet.
