@@ -41,6 +41,11 @@
      });
      const result=await response.json();
      if(!response.ok || !result.ok){
+       if(response.status===403){
+         await ready();
+         if(!submit.disabled)setStatus('Die Sitzung wurde erneuert. Bitte sende deine Nachricht erneut.');
+         return;
+       }
        setStatus(result.message || fallback,'error');
        submit.disabled=false;
        return;
