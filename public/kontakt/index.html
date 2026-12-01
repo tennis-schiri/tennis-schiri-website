@@ -13,8 +13,10 @@
 <meta property="og:image" content="https://tennis-schiri.de/assets/branding/ts-logo-ball.png">
 <meta property="og:image:alt" content="Tennis-Schiri – offizielles Logo">
 <link rel="stylesheet" href="../assets/site.css?v=20261125-1">
+<link rel="stylesheet" href="../assets/contact-form.css?v=1">
 <script src="../assets/privacy-consent.js?v=1" defer></script>
 <script src="../assets/back-to-top.js?v=5" defer></script>
+<script src="../assets/contact-form.js?v=1" defer></script>
 </head>
 <body>
 <header class="site-head"><div class="container header-inner">
@@ -26,11 +28,66 @@
 <div class="breadcrumb"><a href="../">Startseite</a><span>›</span><span>Kontakt</span></div>
 <div class="eyebrow" style="margin-top:30px">ANFRAGEN / ZUSAMMENARBEIT</div>
 <h1>Kontakt</h1><p>Du planst ein Turnier, suchst einen erfahrenen Oberschiedsrichter oder möchtest einen Regel-Workshop veranstalten? Ich freue mich auf deine Nachricht.</p></div></section>
-<section class="inner-section"><div class="container"><div class="content-grid"><div class="prose">
-<h2>Schreib mir.</h2><p class="lead">Michael Wiedeck · Turnierleitung, Oberschiedsrichter, Supervisor und Organisation.</p>
-<div class="card-panel"><h3>Kontakt per E-Mail</h3><p>Erreichbar unter <a href="mailto:mw@tennis-schiri.de" style="font-weight:800;text-decoration:underline">mw@tennis-schiri.de</a></p><a class="btn btn-dark" href="mailto:mw@tennis-schiri.de?subject=Anfrage%20%C3%BCber%20tennis-schiri.de">E-Mail schreiben ↗</a></div>
-<p>Hilfreich bei einer Anfrage sind das geplante Turnierformat, der Veranstaltungsort, der Zeitraum und welche Unterstützung benötigt wird.</p>
-</div><aside><img class="photo-side" src="../assets/michael-wiedeck-portrait.jpg" alt="Michael Wiedeck"><div class="card-panel" style="margin-top:20px"><h3>Auf einen Blick</h3><ul><li>Turnierleitung & Organisation</li><li>Oberschiedsrichter & Supervisor</li><li>Regel-Workshops für Vereine</li></ul></div></aside></div></div></section>
+<section class="inner-section ts-contact-section" aria-labelledby="contact-form-heading">
+ <div class="container">
+  <div class="ts-contact-layout">
+   <div class="ts-contact-main">
+    <div class="ts-contact-intro">
+     <div class="eyebrow kicker">DIREKT KONTAKT AUFNEHMEN</div>
+     <h2 id="contact-form-heading">Schreib mir eine Nachricht.</h2>
+     <p>Du hast Fragen zu einem Turnier, brauchst Unterstützung bei der Turnierleitung oder möchtest einen Regelworkshop organisieren? Nutze einfach das Formular.</p>
+    </div>
+    <div class="ts-contact-form-card">
+     <form class="ts-contact-form" action="../kontakt.php" method="post" data-contact-form aria-describedby="contact-form-privacy contact-form-status">
+      <input type="hidden" name="csrf" value="">
+      <div class="ts-contact-honeypot" aria-hidden="true"><label for="contact-website">Bitte dieses Feld leer lassen</label><input id="contact-website" type="text" name="website" value="" tabindex="-1" autocomplete="off"></div>
+      <div class="ts-contact-fields">
+       <div class="ts-contact-field">
+        <label for="contact-name">Dein Name <span aria-hidden="true">*</span></label>
+        <input id="contact-name" type="text" name="name" autocomplete="name" minlength="2" maxlength="120" placeholder="Vor- und Nachname" required>
+       </div>
+       <div class="ts-contact-field">
+        <label for="contact-email">Deine E-Mail-Adresse <span aria-hidden="true">*</span></label>
+        <input id="contact-email" type="email" name="email" autocomplete="email" maxlength="254" placeholder="name@beispiel.de" required>
+       </div>
+      </div>
+      <div class="ts-contact-field">
+       <label for="contact-subject">Betreff <span aria-hidden="true">*</span></label>
+       <input id="contact-subject" type="text" name="subject" minlength="3" maxlength="150" placeholder="Worum geht es?" required>
+      </div>
+      <div class="ts-contact-field">
+       <label for="contact-message">Deine Nachricht <span aria-hidden="true">*</span></label>
+       <textarea id="contact-message" name="message" rows="7" minlength="15" maxlength="6000" placeholder="Beschreibe dein Anliegen. Bei Turnieranfragen helfen Ort, Datum und geplantes Format." required></textarea>
+      </div>
+      <label class="ts-contact-consent">
+       <input type="checkbox" name="privacy" value="yes" required>
+       <span>Ich habe die <a href="../datenschutz/" target="_blank" rel="noopener noreferrer">Datenschutzhinweise</a> zur Kontaktaufnahme zur Kenntnis genommen. <span aria-hidden="true">*</span></span>
+      </label>
+      <p class="ts-contact-privacy" id="contact-form-privacy">Deine Angaben werden ausschließlich zur Bearbeitung deiner Nachricht per E-Mail übermittelt. Keine Anmeldung zum Newsletter und keine Weitergabe an einen externen Formulardienst.</p>
+      <div class="ts-contact-submit-row">
+       <button class="ts-contact-submit" type="submit" disabled>Nachricht senden <span aria-hidden="true">↗</span></button>
+       <span class="ts-contact-submit-hint">Direkt und ohne E-Mail-Programm</span>
+      </div>
+     </form>
+     <p class="ts-contact-status" id="contact-form-status" role="status" aria-live="polite" tabindex="-1">Kontaktformular wird vorbereitet …</p>
+     <noscript><p class="ts-contact-status" data-state="error">Für das Online-Formular ist JavaScript erforderlich. Du kannst direkt an <a href="mailto:mw@tennis-schiri.de">mw@tennis-schiri.de</a> schreiben.</p></noscript>
+    </div>
+   </div>
+   <aside class="ts-contact-aside">
+    <img class="ts-contact-photo" src="../assets/michael-wiedeck-portrait.jpg" alt="Michael Wiedeck" width="724" height="960" loading="lazy" decoding="async">
+    <div class="ts-contact-aside-panel">
+     <h3>Lieber direkt per E-Mail?</h3>
+     <a class="ts-contact-email-link" href="mailto:mw@tennis-schiri.de?subject=Anfrage%20%C3%BCber%20tennis-schiri.de">mw@tennis-schiri.de <span aria-hidden="true">↗</span></a>
+     <p>Natürlich kannst du auch dein eigenes E-Mail-Programm verwenden.</p>
+    </div>
+    <div class="ts-contact-aside-panel ts-contact-aside-panel--light">
+     <h3>Hier kann ich helfen</h3>
+     <ul><li>Turnierleitung &amp; Organisation</li><li>Oberschiedsrichter &amp; Supervisor</li><li>Regelworkshops für Vereine</li></ul>
+    </div>
+   </aside>
+  </div>
+ </div>
+</section>
 </main>
 <footer><div class="container"><div class="footer-top">
 <div><a class="brand brand-logo" href="../"><img src="../assets/branding/ts-logo-dunkel.png?v=20261107-3" alt="Tennis-Schiri" width="268" height="67" decoding="async"></a><p>Turniere, Tennisregeln und professionelle Turnierorganisation – mit Leidenschaft für den Sport.</p></div>

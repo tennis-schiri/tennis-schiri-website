@@ -1,0 +1,52 @@
+/* Tennis-Schiri contact page: simple, legible, mobile-first form using existing green palette. */
+.ts-contact-section{background:#f5f8f2}
+.ts-contact-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(270px,.68fr);gap:clamp(25px,4.7vw,68px);align-items:start}
+.ts-contact-main{min-width:0}
+.ts-contact-intro{max-width:680px;margin-bottom:23px}
+.ts-contact-intro h2{color:#163d2b;font-size:clamp(29px,3.8vw,43px);line-height:1.13;letter-spacing:-.05em;margin:10px 0 15px}
+.ts-contact-intro p{max-width:640px;margin:0;color:#5a7261;font-size:14px;line-height:1.7}
+.ts-contact-form-card{padding:clamp(22px,3.8vw,34px);border:1px solid #d6e5d2;border-radius:20px;background:#fff;box-shadow:0 12px 35px rgba(13,49,32,.045)}
+.ts-contact-form{display:grid;gap:20px}
+.ts-contact-form[hidden]{display:none!important}
+.ts-contact-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ts-contact-field{display:flex;flex-direction:column;min-width:0;gap:8px}
+.ts-contact-field label{font-size:13px;font-weight:850;color:#204e35}
+.ts-contact-field label span,.ts-contact-consent>span>span{color:#b24f2e}
+.ts-contact-field :is(input,textarea){font:inherit;font-size:14px;line-height:1.5;width:100%;min-width:0;box-sizing:border-box;border:1px solid #b9cfb8;background:#fbfdf9;color:#153b2a;border-radius:11px;padding:13px 15px;transition:border-color .15s,box-shadow .15s}
+.ts-contact-field textarea{resize:vertical;min-height:145px}
+.ts-contact-field :is(input,textarea)::placeholder{color:#768b78;opacity:1}
+.ts-contact-field :is(input,textarea):focus-visible{outline:2px solid #76a953;outline-offset:1px;border-color:#76a953}
+.ts-contact-honeypot{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+.ts-contact-consent{display:flex;gap:11px;align-items:flex-start;color:#526b59;line-height:1.6;font-size:12px;cursor:pointer}
+.ts-contact-consent input{margin-top:3px;flex:none;width:17px;height:17px;accent-color:#28714a}
+.ts-contact-consent a,.ts-contact-privacy a{color:#1e6b42;text-decoration:underline;text-underline-offset:2px;font-weight:750}
+.ts-contact-privacy{margin:-10px 0 0;color:#617866;font-size:11px;line-height:1.65}
+.ts-contact-submit-row{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+.ts-contact-submit{display:inline-flex;align-items:center;justify-content:center;gap:13px;background:#1a4933;color:#fff;font:inherit;font-size:13px;font-weight:850;border:0;border-radius:999px;padding:14px 22px;min-height:46px;cursor:pointer}
+.ts-contact-submit:hover:not(:disabled),.ts-contact-submit:focus-visible:not(:disabled){background:#2c6548}
+.ts-contact-submit:disabled{opacity:.55;cursor:not-allowed}
+.ts-contact-submit-hint{color:#6b816e;font-size:11px}
+.ts-contact-status{margin:18px 0 0;color:#526b59;font-size:12px;line-height:1.6}
+.ts-contact-status[data-state=error]{padding:13px 17px;border-radius:10px;background:#fff1eb;border:1px solid #e6bfab;color:#773824}
+.ts-contact-status[data-state=success]{padding:20px;border-radius:12px;background:#e8f4dc;border:1px solid #b9dc9b;color:#225532;font-size:15px;font-weight:750}
+.ts-contact-status:focus{outline:none}
+.ts-contact-aside{min-width:0;display:grid;gap:18px}
+.ts-contact-photo{display:block;width:100%;height:auto;max-height:335px;object-fit:cover;object-position:center 25%;border-radius:18px}
+.ts-contact-aside-panel{padding:22px;border-radius:16px;color:#f3fff0;background:#173c2c}
+.ts-contact-aside-panel h3{margin:0 0 13px;color:inherit;font-size:18px;line-height:1.3}
+.ts-contact-email-link{display:inline-flex;align-items:center;gap:6px;max-width:100%;font-size:15px;font-weight:850;overflow-wrap:anywhere;color:#d4fc95;text-decoration:underline;text-underline-offset:3px}
+.ts-contact-aside-panel p{margin:14px 0 0;font-size:12px;line-height:1.6;color:#c5dac9}
+.ts-contact-aside-panel--light{color:#244831;border:1px solid #d9e7d4;background:#edf5e9}
+.ts-contact-aside-panel--light ul{padding-left:19px;margin:0;color:#526e5a;font-size:13px;line-height:2}
+html[data-theme=dark] .ts-contact-section{background:var(--ts-bg)}
+html[data-theme=dark] .ts-contact-intro h2,html[data-theme=dark] .ts-contact-field label{color:var(--ts-text)}
+html[data-theme=dark] .ts-contact-intro p,html[data-theme=dark] .ts-contact-consent,html[data-theme=dark] .ts-contact-privacy,html[data-theme=dark] .ts-contact-status{color:var(--ts-muted)}
+html[data-theme=dark] .ts-contact-form-card,html[data-theme=dark] .ts-contact-aside-panel--light{background:var(--ts-panel-raised);border-color:var(--ts-line)}
+html[data-theme=dark] .ts-contact-aside-panel--light{color:var(--ts-text)}
+html[data-theme=dark] .ts-contact-aside-panel--light ul{color:var(--ts-muted)}
+html[data-theme=dark] .ts-contact-status[data-state=success]{color:#173b27;background:#dcf4c7}
+html[data-theme=dark] .ts-contact-status[data-state=error]{color:#803921;background:#fff1eb}
+@media(max-width:980px){.ts-contact-layout{grid-template-columns:minmax(0,1.3fr) minmax(230px,.7fr);gap:25px}.ts-contact-fields{grid-template-columns:1fr}}
+@media(max-width:720px){.ts-contact-layout{grid-template-columns:1fr}.ts-contact-aside{grid-template-columns:1fr 1fr}.ts-contact-photo{grid-column:1/-1;max-height:230px}.ts-contact-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ts-contact-fields,.ts-contact-aside{grid-template-columns:1fr}.ts-contact-photo{grid-column:auto;max-height:230px}.ts-contact-form-card{padding:20px}.ts-contact-submit{width:100%}.ts-contact-submit-hint{display:none}}
+@media(prefers-reduced-motion:reduce){.ts-contact-field :is(input,textarea){transition:none}}

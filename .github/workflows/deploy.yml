@@ -60,12 +60,16 @@ jobs:
             public/projekte/index.html \
             public/regelwissen/index.html \
             public/kontakt/index.html \
+            public/kontakt.php \
+            public/kontakt-mail-lib.php \
             public/aktuelles/index.html \
             public/impressum/index.html \
             public/datenschutz/index.html \
             public/partner/index.html \
             public/favicon.svg \
             public/assets/site.css \
+            public/assets/contact-form.css \
+            public/assets/contact-form.js \
             public/assets/project-showcase.css \
             public/assets/tennilo-founders-showcase.css \
             public/assets/tennilo-founders-logo.png \
@@ -103,6 +107,11 @@ jobs:
           done
           python tests/projects-page-test.py
           python tests/news-editorial-test.py
+          php -l public/kontakt.php
+          php -l public/kontakt-mail-lib.php
+          php tests/contact-form-test.php
+          python tests/contact-page-test.py
+          node --check public/assets/contact-form.js
           for file in public/index.html public/*/index.html; do
             grep -qi 'noindex' "$file" || { echo "::error::noindex fehlt: $file"; exit 1; }
           done
@@ -125,6 +134,8 @@ jobs:
           for file in \
             public/favicon.svg \
             public/assets/site.css \
+            public/assets/contact-form.css \
+            public/assets/contact-form.js \
             public/assets/project-showcase.css \
             public/assets/tennilo-founders-showcase.css \
             public/assets/tennilo-founders-logo.png \
@@ -169,6 +180,8 @@ jobs:
             public/projekte/index.html \
             public/regelwissen/index.html \
             public/kontakt/index.html \
+            public/kontakt.php \
+            public/kontakt-mail-lib.php \
             public/aktuelles/index.html \
             public/impressum/index.html \
             public/datenschutz/index.html \

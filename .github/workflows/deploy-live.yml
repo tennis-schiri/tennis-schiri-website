@@ -158,6 +158,7 @@ jobs:
               "assets/tennilo-logo.png", "assets/tennilo-icon.png",
               "data/instagram.json", "data/statistics.json",
               "assets/statistics.js", "statistiken/index.html",
+              "kontakt/index.html", "kontakt.php", "kontakt-mail-lib.php", "assets/contact-form.css", "assets/contact-form.js",
               "newsletter/index.html", "newsletter.php", "newsletter-setup.php",
               "newsletter-admin.php", "newsletter-mail.php", "turnier-mails.php", "newsletter-template.php",
               "admin/index.php", "admin/lib.php", "admin/info-sections.php",
@@ -180,6 +181,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          php -l public/kontakt.php
+          php -l public/kontakt-mail-lib.php
+          php tests/contact-form-test.php
+          python tests/contact-page-test.py
+          node --check public/assets/contact-form.js
           php -l public/newsletter.php
           php -l public/newsletter-setup.php
           php -l public/newsletter-admin.php

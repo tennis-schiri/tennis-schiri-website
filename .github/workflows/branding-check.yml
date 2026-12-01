@@ -13,6 +13,12 @@ on:
       - 'public/assets/projekte-*'
       - 'public/assets/tennilo-founders-*'
       - 'public/assets/site.css'
+      - 'public/assets/contact-form.css'
+      - 'public/assets/contact-form.js'
+      - 'public/kontakt.php'
+      - 'public/kontakt-mail-lib.php'
+      - 'tests/contact-form-test.php'
+      - 'tests/contact-page-test.py'
       - 'public/assets/home-refresh.css'
       - 'public/assets/home-structure.css'
       - 'public/assets/news-editorial.css'
@@ -90,3 +96,8 @@ jobs:
           node --check public/assets/home-refresh.js
           node tests/home-layout-test.mjs
           python tests/news-editorial-test.py
+          php -l public/kontakt.php
+          php -l public/kontakt-mail-lib.php
+          php tests/contact-form-test.php
+          python tests/contact-page-test.py
+          node --check public/assets/contact-form.js
