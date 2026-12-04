@@ -15,6 +15,7 @@ assert.ok(html.includes('src="assets/home-refresh.js?v=1"'));
 assert.ok(html.includes('assets/home-refresh.css?v=7'), 'Rebuilt homepage CSS must bypass stale cache');
 assert.match(html,/href="assets\/home-structure\.css\?v=[a-zA-Z0-9._-]+"/,'Editorial layout stylesheet must have a cache key');
 assert.ok(html.indexOf('assets/home-structure.css?v=')>html.indexOf('assets/home-refresh.css?v='),'Editorial layout CSS must follow base homepage CSS');
+assert.ok(html.indexOf('assets/home-structure.css?v=')<html.indexOf('assets/news-editorial.css?v='),'News-specific CSS must follow the editorial homepage layout');
 assert.ok(html.includes('class="hero-plate"'), 'Next tournament hero card must remain present');
 assert.ok(layoutCss.includes('Startseite 3.0'), 'Editorial homepage design missing');
 assert.ok(layoutCss.includes('.home-v2 #tennilo.ts-projects-teaser{'), 'TENNILO project card surface needs correct colors');
