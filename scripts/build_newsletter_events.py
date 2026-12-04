@@ -96,7 +96,9 @@ def tournament_rows(markup: str) -> list[dict]:
             "id": uid, "type": "turnier", "title": title,
             "date_start": day, "date_end":last_day, "date": label, "location": location,
             "outdoor":outdoor, "weather_region":region,
-            "url": link, "link_label": "Jetzt anmelden" if external else "Turnierdetails ansehen",
+            "url": link,
+            "link_label": ("Zur NK4-Turnierseite" if uid == "turnier-nk4-neuenhagen-2026-12-29"
+                           else "Jetzt anmelden" if external else "Turnierdetails ansehen"),
         })
     return rows
 

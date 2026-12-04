@@ -25,8 +25,10 @@ for part in (card,teaser):
         assert token in part, f"NK4 fact missing: {token}"
     assert 'LK</span>' not in part, "Unconfirmed LK status advertised"
 assert 'data-start-time="12:00"' in card and 'data-end-time="18:00"' in card, "Exact event times missing"
-assert 'Teilnahme und Anmeldung</dt><dd>Details folgen' in card, "Unpublished registration must not be invented"
-assert 'class="tournament-cta"' not in card, "No registration URL has been supplied"
+assert 'https://www.nk4tour.com/de/turniere/details/?turnier_id=63' in card and 'https://www.nk4tour.com/de/turniere/details/?turnier_id=63' in teaser, "Supplied official NK4 URL must be linked from both listings"
+assert 'Zur offiziellen NK4-Turnierseite' in card, "Official link must not imply unverified registration status"
+assert 'class="tournament-cta"' in card, "NK4 tournament link missing"
+assert 'Meldeschluss' not in card and 'Startgebühr' not in card, "Do not invent event-specific deadlines or fees"
 assert f'href="termin.html?id={uid}"' in page
 assert f'href="turniere/termin.html?id={uid}"' in home
 ntc=re.search(r'<article class="event-group venue-card">\s*<div class="eyebrow kicker">NEUENHAGEN</div>(.*?)</article>',page,re.S)
@@ -43,5 +45,6 @@ event=entries[0]
 assert event["date_start"]=="2026-12-29" and event["date_end"]=="2026-12-29"
 assert event["type"]=="turnier" and not event["outdoor"]
 assert "Neuenhagener Tennisclub" in event["location"]
-assert event["url"]=="https://tennis-schiri.de/turniere/#"+uid
-print("NK4: 29.12.2026, 12–18 Uhr, Halle Neuenhagen, Nicolas Kiefer, Details und Newsletter-Kalender geprüft.")
+assert event["url"]=="https://www.nk4tour.com/de/turniere/details/?turnier_id=63"
+assert event["link_label"]=="Zur NK4-Turnierseite", "Newsletter should not assume open registration"
+print("NK4: 29.12.2026, 12–18 Uhr, Halle Neuenhagen, Nicolas Kiefer und offizieller NK4-Link in Website und Newsletter geprüft.")
