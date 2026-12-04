@@ -1,0 +1,2 @@
+# SUNBALL TENNIS Winter-LK-Cup, 27.12.2026
+Werbemotive: Feed 1080 × 1350, Story/WhatsApp 1080 × 1920, A4-Seitenverhältnis 1240 × 1754 (Entwurfsauflösung, nicht Druckfreigabe). Original-Tennis-Schiri-Logo, typografisches Tennisplatzmotiv, QR-Code zur offiziellen Turnierseite. Angaben aus public/turniere/index.html, Stand 04.12.2026. Vor Veröffentlichung Meldeschluss und Anmeldeverfügbarkeit kontrollieren. Keine Änderung der laufenden Social-Media-Planung. Kein Live-Upload. Export über GitHub Actions „Turnierwerbung – PNG-Export“.
