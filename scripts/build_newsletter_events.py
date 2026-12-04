@@ -68,11 +68,14 @@ def weather_region(location: str) -> dict | None:
 def tournament_rows(markup: str) -> list[dict]:
     rows = []
     cards = re.finditer(
-        r'<article\s+class="tourney-card[^"]*"\s+id="([^"]+)">(.*?)</article>',
+        r'<article\s+class="(tourney-card[^"]*)"\s+id="([^"]+)"[^>]*>(.*?)</article>',
         markup, re.S,
     )
     for match in cards:
-        uid, block = match.groups()
+        classes, uid, block = match.groups()
+        # Workshops also exist in the services calendar and must not be double-counted.
+        if "workshop-event" in classes.split():
+            continue
         aria = first(r'<div class="datebox[^"]*"\s+aria-label="([^"]+)"', block)
         day, last_day, label = date_from_aria(aria)
         title = first(r"<h3[^>]*>(.*?)</h3>", block)

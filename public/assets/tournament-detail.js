@@ -136,11 +136,15 @@
   const info=[event.date.label,event.venue,event.address,event.meta.join(' · '),...event.details.map(d=>d[0]+': '+d[1])].filter(Boolean).join('\n');
   const url='https://tennis-schiri.de/turniere/termin.html?id='+encodeURIComponent(event.id);
   const isWorkshop=event.type==='workshop';
+  const hasTime=/^\d{2}:\d{2}$/.test(event.time||'');
+  const hasEnd=hasTime&&/^\d{2}:\d{2}$/.test(event.endTime||'');
   const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
-  const start=isWorkshop&&event.time?
+  const start=hasTime?
    'DTSTART;TZID=Europe/Berlin:'+compact(event.date.start)+'T'+event.time.replace(':','')+'00':
    'DTSTART;VALUE=DATE:'+compact(event.date.start);
-  const end=isWorkshop&&event.time?'':'DTEND;VALUE=DATE:'+compact(nextDay(event.date.end));
+  const end=hasEnd?
+   'DTEND;TZID=Europe/Berlin:'+compact(event.date.end)+'T'+event.endTime.replace(':','')+'00':
+   hasTime?'':'DTEND;VALUE=DATE:'+compact(nextDay(event.date.end));
   const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Tennis-Schiri//Turnierkalender//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH','BEGIN:VEVENT','UID:'+event.id+'@tennis-schiri.de','DTSTAMP:'+stamp,start];
   if(end)lines.push(end);
   lines.push('SUMMARY:'+safeIcs(event.title),'LOCATION:'+safeIcs(event.address||event.location),'DESCRIPTION:'+safeIcs(info+'\nAlle Angaben: '+url),'URL:'+url,'END:VEVENT','END:VCALENDAR');
@@ -152,17 +156,24 @@
    setTimeout(()=>URL.revokeObjectURL(object),30000);
   });
   const google=$('event-google-calendar');
-  if(isWorkshop&&event.time){
-   $('calendar-note').textContent='Beginn: '+event.time+' Uhr · Dauer: ca. 2–2,5 Stunden. Die Endzeit ist nicht verbindlich; die .ics-Datei übernimmt nur den Beginn.';
-   google.hidden=true; // Kein erfundenes Ende für einen Google-Kalendereintrag
+  if(hasTime&&!hasEnd){
+   $('calendar-note').textContent=isWorkshop?
+    'Beginn: '+event.time+' Uhr · Dauer: ca. 2–2,5 Stunden. Die Endzeit ist nicht verbindlich; die .ics-Datei übernimmt nur den Beginn.':
+    'Beginn: '+event.time+' Uhr · Endzeit nicht veröffentlicht. Der .ics-Eintrag enthält nur den Beginn.';
+   google.hidden=true; // Keine erfundene Endzeit
   }else{
-   $('calendar-note').textContent='Keine Startzeit veröffentlicht – der Termin wird ganztägig übernommen.';
+   $('calendar-note').textContent=hasEnd?
+    'Beginn: '+event.time+' Uhr · Ende: '+event.endTime+' Uhr (Ortszeit Neuenhagen).':
+    'Keine Startzeit veröffentlicht – der Termin wird ganztägig übernommen.';
+   const dates=hasEnd?
+    compact(event.date.start)+'T'+event.time.replace(':','')+'00/'+compact(event.date.end)+'T'+event.endTime.replace(':','')+'00':
+    compact(event.date.start)+'/'+compact(nextDay(event.date.end));
    const fields=new URLSearchParams({
-    action:'TEMPLATE',text:event.title,
-    dates:compact(event.date.start)+'/'+compact(nextDay(event.date.end)),
+    action:'TEMPLATE',text:event.title,dates,
     details:'Weitere Infos: '+url,
     location:event.address||event.location
    });
+   if(hasEnd)fields.set('ctz','Europe/Berlin');
    google.href='https://calendar.google.com/calendar/render?'+fields.toString();
   }
  }
@@ -198,8 +209,9 @@
    const meta=Array.from(card.querySelectorAll('.meta-chip')).map(VALUE);
    const details=Array.from(card.querySelectorAll('.tournament-detail')).map(n=>[VALUE(n.querySelector('dt')),VALUE(n.querySelector('dd'))]).filter(pair=>pair[0]&&pair[1]);
    const description=VALUE(card.querySelector('.workshop-event-description,.tournament-data-note'));
-   const time=workshop?(place.match(/(\d{1,2}:\d{2})\s*Uhr/)||[])[1]||'':'';
-   const event={id,title,location:place,date,venue,address,meta,details,type:workshop?'workshop':'turnier',time};
+   const time=workshop?(place.match(/(\d{1,2}:\d{2})\s*Uhr/)||[])[1]||'':(card.dataset.startTime||'');
+   const endTime=workshop?'':(card.dataset.endTime||'');
+   const event={id,title,location:place,date,venue,address,meta,details,type:workshop?'workshop':'turnier',time,endTime};
    installBackLink(id);
    if(workshop){
     document.body.classList.add('is-workshop-detail');
@@ -215,10 +227,11 @@
    $('event-name').textContent=title;
    $('event-subtitle').textContent=aria+' · '+venue;
    $('event-type').textContent=workshop?'REGELWORKSHOP · EVENT':'TURNIER · TERMINE';
-   $('event-date').textContent=aria+(time?' · Beginn '+time+' Uhr':'');
+   $('event-date').textContent=aria+(time?' · '+(endTime?time+'–'+endTime+' Uhr':'Beginn '+time+' Uhr'):'');
    for(const item of meta)$('event-chips').appendChild(newEl('span',item));
    row('Termin',aria);
    if(time)row('Beginn',time+' Uhr');
+   if(endTime)row('Ende',endTime+' Uhr');
    row('Veranstaltungsort',venue);
    if(address)row('Anschrift',address);
    for(const pair of details){

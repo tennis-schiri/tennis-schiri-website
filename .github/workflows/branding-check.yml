@@ -25,6 +25,8 @@ on:
       - 'tests/news-editorial-test.py'
       - 'public/assets/home-refresh.js'
       - 'tests/home-layout-test.mjs'
+      - 'tests/nk4-event-test.py'
+      - 'scripts/build_newsletter_events.py'
       - 'tests/sticky-header-test.py'
       - 'public/assets/tennilo-logo.png'
       - 'public/assets/tennilo-icon.png'
@@ -100,4 +102,6 @@ jobs:
           php -l public/kontakt-mail-lib.php
           php tests/contact-form-test.php
           python tests/contact-page-test.py
+          python tests/nk4-event-test.py
+          node --check public/assets/tournament-detail.js
           node --check public/assets/contact-form.js

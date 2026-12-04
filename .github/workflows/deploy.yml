@@ -107,6 +107,7 @@ jobs:
           done
           python tests/projects-page-test.py
           python tests/news-editorial-test.py
+          python tests/nk4-event-test.py
           php -l public/kontakt.php
           php -l public/kontakt-mail-lib.php
           php tests/contact-form-test.php

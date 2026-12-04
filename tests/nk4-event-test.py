@@ -1,0 +1,47 @@
+#!/usr/bin/env python3
+"""NK4 Neuenhagen: event calendar, venue, highlight, timed invitation and newsletter."""
+from pathlib import Path
+import re
+import sys
+root=Path(__file__).resolve().parents[1]
+public=root/"public"
+home=(public/"index.html").read_text(encoding="utf-8")
+page=(public/"turniere/index.html").read_text(encoding="utf-8")
+detail=(public/"assets/tournament-detail.js").read_text(encoding="utf-8")
+uid="turnier-nk4-neuenhagen-2026-12-29"
+title="NK4-Turnier – Jugend &amp; Erwachsene"
+address="Hildesheimer Straße 11–13, 15366 Neuenhagen bei Berlin"
+def contains_card(markup, pattern):
+    m=re.search(pattern,markup,re.S)
+    assert m, "NK4 entry missing"
+    return m.group(0)
+card=contains_card(page,rf'<article class="tourney-card nk4-event" id="{uid}"[^>]*>.*?</article>')
+teaser=contains_card(home,rf'<article class="event tournament-row"[^>]+data-event-id="{uid}"[^>]*>.*?</article>')
+assert page.count(f'id="{uid}"') == 1, "Duplicate NK4 event ID"
+assert home.count(f'data-event-id="{uid}"') == 1, "Duplicate homepage event"
+assert page.index('id="turnier-bad-saarow-2026-12-27"') < page.index(f'id="{uid}"') < page.index('id="turnier-bad-saarow-2027-01-30"'), "Wrong calendar order"
+for part in (card,teaser):
+    for token in ('2026-12-29',title,'Meet &amp; Greet mit Nicolas Kiefer','12:00–18:00 Uhr','Neuenhagener Tennisclub 93 e. V.','Tennishalle'):
+        assert token in part, f"NK4 fact missing: {token}"
+    assert 'LK</span>' not in part, "Unconfirmed LK status advertised"
+assert 'data-start-time="12:00"' in card and 'data-end-time="18:00"' in card, "Exact event times missing"
+assert 'Teilnahme und Anmeldung</dt><dd>Details folgen' in card, "Unpublished registration must not be invented"
+assert 'class="tournament-cta"' not in card, "No registration URL has been supplied"
+assert f'href="termin.html?id={uid}"' in page
+assert f'href="turniere/termin.html?id={uid}"' in home
+ntc=re.search(r'<article class="event-group venue-card">\s*<div class="eyebrow kicker">NEUENHAGEN</div>(.*?)</article>',page,re.S)
+assert ntc, "NTC venue card missing"
+assert address in ntc.group(1), "Known NTC hall address must be used"
+assert f'href="termin.html?id={uid}"' in ntc.group(1), "No NTC venue link to NK4"
+for token in ("card.dataset.startTime","card.dataset.endTime","DTEND;TZID=Europe/Berlin:","DTSTART;TZID=Europe/Berlin:","fields.set('ctz','Europe/Berlin')","if(endTime)row('Ende'"):
+    assert token in detail, f"Timed calendar integration missing: {token}"
+sys.path.insert(0,str(root/"scripts"))
+from build_newsletter_events import tournament_rows
+entries=[e for e in tournament_rows(page) if e["id"]==uid]
+assert len(entries)==1, "NK4 missing/duplicated in newsletter event catalog"
+event=entries[0]
+assert event["date_start"]=="2026-12-29" and event["date_end"]=="2026-12-29"
+assert event["type"]=="turnier" and not event["outdoor"]
+assert "Neuenhagener Tennisclub" in event["location"]
+assert event["url"]=="https://tennis-schiri.de/turniere/#"+uid
+print("NK4: 29.12.2026, 12–18 Uhr, Halle Neuenhagen, Nicolas Kiefer, Details und Newsletter-Kalender geprüft.")
