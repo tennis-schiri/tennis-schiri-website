@@ -9,7 +9,7 @@ home=(public/"index.html").read_text(encoding="utf-8")
 page=(public/"turniere/index.html").read_text(encoding="utf-8")
 detail=(public/"assets/tournament-detail.js").read_text(encoding="utf-8")
 uid="turnier-nk4-neuenhagen-2026-12-29"
-title="Neuenhagener NK4-Cup"
+title="NK4 Tour Special @ Neuenhagener TC 93 e.V."
 address="Hildesheimer Straße 11–13, 15366 Neuenhagen bei Berlin"
 def contains_card(markup, pattern):
     m=re.search(pattern,markup,re.S)
@@ -30,7 +30,7 @@ assert 'Zur offiziellen NK4-Turnierseite' in card, "Official link must not imply
 assert 'class="tournament-cta"' in card, "NK4 tournament link missing"
 assert 'Meldeschluss' not in card and 'Startgebühr' not in card, "Do not invent event-specific deadlines or fees"
 assert "NK4-Turnier – Jugend &amp; Erwachsene" not in page and "NK4-Turnier – Jugend &amp; Erwachsene" not in home, "Old event name still displayed"
-assert "Neuenhagener NK4-Cup · 12–18 Uhr" in page, "Venue card not renamed"
+assert "NK4 Tour Special @ Neuenhagener TC 93 e.V. · 12–18 Uhr" in page, "Venue card not renamed"
 assert f'href="termin.html?id={uid}"' in page
 assert f'href="turniere/termin.html?id={uid}"' in home
 ntc=re.search(r'<article class="event-group venue-card">\s*<div class="eyebrow kicker">NEUENHAGEN</div>(.*?)</article>',page,re.S)
@@ -46,7 +46,7 @@ assert len(entries)==1, "NK4 missing/duplicated in newsletter event catalog"
 event=entries[0]
 assert event["date_start"]=="2026-12-29" and event["date_end"]=="2026-12-29"
 assert event["type"]=="turnier" and not event["outdoor"]
-assert event["title"]=="Neuenhagener NK4-Cup", "Newsletter event title not updated"
+assert event["title"]=="NK4 Tour Special @ Neuenhagener TC 93 e.V.", "Newsletter event title not updated"
 assert "Neuenhagener Tennisclub" in event["location"]
 assert event["url"]=="https://www.nk4tour.com/de/turniere/details/?turnier_id=63"
 assert event["link_label"]=="Zur NK4-Turnierseite", "Newsletter should not assume open registration"
