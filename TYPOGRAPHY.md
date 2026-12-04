@@ -1,0 +1,2 @@
+# Typografie – Tennis-Schiri
+Stand 04.12.2026. Vorhandener Inter/System-Sans-Stack, Grün/Lime und Originallogos bleiben. Hauptheadline sportlich und dominant, Abschnittstitel klar, Labels 700, Begleittext ruhig. Keine neuen Schriftdownloads. Vor Live-Upload Startseite, Turniere, Regelwissen, Mobil und Dark-Varianten prüfen. Turnierwerbung: Turniername > Datum > Meldeschluss > Anmeldung; Original-Logos und Maskottchen nicht nachzeichnen.

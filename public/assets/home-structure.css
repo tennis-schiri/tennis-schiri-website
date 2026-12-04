@@ -577,3 +577,8 @@
  .home-v2 .home-hero-photo img{transition:none}
  .home-v2 .hero-side .hero-plate{transition:none}
 }
+
+/* Typography 1.0: retain the sporting headline, open up its rhythm. */
+.home-v2 .hero h1{letter-spacing:-.045em;line-height:1.01}
+.home-v2 .section-head h2,.home-v2 .home-chapter-header h2{font-weight:800;line-height:1.16;letter-spacing:-.03em}
+.home-v2 .section-head .eyebrow,.home-v2 .home-chapter-header .eyebrow{font-weight:700;letter-spacing:.1em}
