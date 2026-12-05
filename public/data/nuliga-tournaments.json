@@ -86,6 +86,33 @@
       ],
       "source_url": "https://tmv.liga.nu/cgi-bin/WebObjects/nuLigaTENDE.woa/wa/tournamentCalendar?date=2027-08-16&federation=TMV",
       "verified_on": "2026-11-16"
+    },
+    "turnier-roha-open-2027": {
+      "official_title": "4. ROHA OPEN 2027 (im Rahmen der DUNLOP SENIORS TOUR) TC Rotation Friedrichsfelde",
+      "date_start": "2027-06-24",
+      "date_end": "2027-06-27",
+      "competitions": [
+        {
+          "name": "Herren 30 Einzel (S-4)"
+        },
+        {
+          "name": "Herren 40 Einzel (S-4)"
+        },
+        {
+          "name": "Herren 50 Einzel (S-4)"
+        },
+        {
+          "name": "Herren 60 Einzel (S-4)"
+        },
+        {
+          "name": "Damen 30 Einzel (S-4)"
+        },
+        {
+          "name": "Damen 50 Einzel (S-4)"
+        }
+      ],
+      "source_url": "https://tvbb.liga.nu/cgi-bin/WebObjects/nuLigaTENDE.woa/wa/tournamentCalendar?date=2027-06-21&federation=TVBB",
+      "verified_on": "2026-12-05"
     }
   }
 }

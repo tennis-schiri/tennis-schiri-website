@@ -25,3 +25,25 @@ for relative in ["index.html","turniere/index.html"]:
 js=(root/"assets/nuliga-tournaments.js").read_text(encoding="utf-8")
 assert '"tmv.liga.nu"' in js and 'TMV-Kalender' in js
 print("Ahlbeck 2027: 15 single and 5 double competitions confirmed from TMV; TVBB record preserved.")
+
+# ROHA 2027: confirmed by the public TVBB calendar on 2026-12-05.
+roha=events["turnier-roha-open-2027"]
+assert roha["date_start"]=="2027-06-24" and roha["date_end"]=="2027-06-27"
+assert roha["verified_on"]=="2026-12-05"
+assert roha["source_url"]=="https://tvbb.liga.nu/cgi-bin/WebObjects/nuLigaTENDE.woa/wa/tournamentCalendar?date=2027-06-21&federation=TVBB"
+assert "DUNLOP SENIORS TOUR" in roha["official_title"]
+expected=["Herren 30 Einzel (S-4)","Herren 40 Einzel (S-4)","Herren 50 Einzel (S-4)","Herren 60 Einzel (S-4)","Damen 30 Einzel (S-4)","Damen 50 Einzel (S-4)"]
+assert [c["name"] for c in roha["competitions"]]==expected
+import re
+for relative in ["index.html","turniere/index.html"]:
+    page=(root/relative).read_text(encoding="utf-8")
+    match=re.search(r'<article[^>]+(?:data-event-id|id)="turnier-roha-open-2027"[^>]*>.*?</article>',page,re.S)
+    assert match, relative
+    card=match.group(0)
+    assert all(c in card for c in expected), relative
+    assert "DUNLOP SENIORS TOUR" in card and "Noch nicht veröffentlicht" not in card
+    assert "https://www.tennis.de/spielen/turniersuche.html#detail/889984" in card
+    assert "Anmeldung demnächst" not in card
+    assert "https://tvbb.liga.nu/cgi-bin/WebObjects/nuLigaTENDE.woa/wa/tournamentCalendar?date=2027-06-21&amp;federation=TVBB" in card
+    assert "Aktueller Stand auf tennis.de" in card
+print("ROHA 2027: six S-4 singles, verified official calendar, direct tournament link and both listings.")
