@@ -89,15 +89,17 @@
   const tournaments=eligible.filter(i=>i.type!=='workshop');
   const active=tournaments.find(i=>isCurrent(i,today,clock));
   const nearest=active||tournaments[0];
+  const isFeatured=item=>Boolean(nearest&&(item===nearest||(nearest.id&&item.id===nearest.id)));
   for(const item of items){
-   item.node.classList.toggle('featured-hidden',item===nearest);
+   item.node.classList.toggle('featured-hidden',isFeatured(item));
    item.node.classList.toggle('event-past',item.end<today);
   }
   function refresh(){
    const filter=document.querySelector('.filter.active')?.dataset.filter||'alle';
    let shown=0;
    for(const item of items){
-    const show=item!==nearest&&item.end>=today&&(filter==='alle'||item.type===filter)&&shown<4;
+    const show=!isFeatured(item)&&item.end>=today&&(filter==='alle'||item.type===filter)&&shown<4;
+    item.node.hidden=!show;
     item.node.classList.toggle('home-excess',!show);
     if(show)shown++;
    }
@@ -118,6 +120,7 @@
   const fullDate=dateLabel+' '+(year?month+' '+year:month);
   const current=Boolean(active&&nearest===active),prefix=current?'AKTUELLES TURNIER':'NÄCHSTES TURNIER';
   featured.dataset.start=nearest.start;
+  featured.dataset.eventId=nearest.id;
   featured.setAttribute('aria-label',current?'Aktuelles Turnier':'Nächstes Turnier');
   featured.querySelector('.featured-kicker').textContent=prefix+' · '+text(date,'.weekday')+' · '+fullDate;
   const detailUrl=nearest.id?'/turniere/termin.html?id='+encodeURIComponent(nearest.id):'';
