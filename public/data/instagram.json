@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T16:48:23Z",
+  "updated_at": "2026-12-08T21:32:38Z",
   "accounts": [
     {
       "key": "tennis-schiri",
@@ -8,25 +8,25 @@
       "profile_url": "https://www.instagram.com/tennis.schiri/",
       "posts": [
         {
+          "id": "18142061329647225",
+          "caption": "Von der Web-Demo auf die Watch. 🎾⌚ Ein Meilenstein für TENNILO Score: Die Zähl-App läuft jetzt auf einer echten Apple Watch! Als Nächstes geht es Richtung Praxistest – geplant für den 27. Dezember beim LK-Turnier in Bad Saarow. Mehr zur Entwicklung: @tennilo.app · tennilo.de #TENNILO #TENNILOScore #TennisSchiri #Tennis #AppleWatch #TennisApp",
+          "image": "assets/instagram/tennis-schiri-1-18142061329647225.jpg",
+          "permalink": "https://www.instagram.com/p/Dgs3hH_lrfJ/",
+          "timestamp": "2026-12-08T20:31:35+0000"
+        },
+        {
           "id": "17923333668466451",
           "caption": "🎾 Welche Turnierformate fehlen euch im Verein? Vereinsmeisterschaft, Schleifchenturnier, Doppel-/Mixed-Runde oder ein spontanes Spaßturnier – jeder Verein hat seine Favoriten. Wir entwickeln tennilo, damit sich solche Vereinsturniere einfacher organisieren lassen. Und dafür möchten wir wissen, was ihr tatsächlich spielt. 💡 Welches Format kommt bei euch am besten an? Und was fehlt euch bislang? 👇 Schreibt eure Formate und Ideen in die Kommentare oder schickt uns eine DM. Eure Antworten fließen in",
-          "image": "assets/instagram/tennis-schiri-1-17923333668466451.jpg",
+          "image": "assets/instagram/tennis-schiri-2-17923333668466451.jpg",
           "permalink": "https://www.instagram.com/p/DgrosiKjXwC/",
           "timestamp": "2026-12-08T09:02:49+0000"
         },
         {
           "id": "18106561454402043",
           "caption": "🎾 Dein Tennis-Jahresabschluss in Neuenhagen! Am 29. Dezember steigt das NK4 Tour Special @ Neuenhagener TC 93 e.V. 🕛 12–18 Uhr 📍 Tennishalle NTC 93, Hildesheimer Straße 11–13 🏆 Jugend & Erwachsene ⭐ Meet & Greet mit Nicolas Kiefer – live vor Ort! Alle Infos zum Turnier findest du unter tennis-schiri.de/turniere/ und auf nk4tour.com. #NK4Tour #Tennis #Neuenhagen #Tennisturnier #TennisSchiri",
-          "image": "assets/instagram/tennis-schiri-2-18106561454402043.jpg",
+          "image": "assets/instagram/tennis-schiri-3-18106561454402043.jpg",
           "permalink": "https://www.instagram.com/reel/DgnZYCpOOha/",
           "timestamp": "2026-12-06T17:33:09+0000"
-        },
-        {
-          "id": "18059692865813587",
-          "caption": "🎾 REGELCHECK #05: Linienball – gut oder aus? Der Ball berührt die Seitenlinie gerade noch. Zählt er? ✅ GUT! Berührt der Ball eine Linie des gültigen Feldes, ist er drin. Auch ein winziger Kontakt reicht. 📖 ITF-Tennisregeln 2026: Regel 12. 💬 Welche Linienentscheidung sorgt bei euch für Diskussionen? 🔖 Speichern für das nächste Match! #Tennis #Tennisregeln #Regelcheck #TennisSchiri #Vereinstennis",
-          "image": "assets/instagram/tennis-schiri-3-18059692865813587.jpg",
-          "permalink": "https://www.instagram.com/p/DgmfHxPiMqw/",
-          "timestamp": "2026-12-06T09:03:01+0000"
         }
       ]
     },
@@ -37,25 +37,25 @@
       "profile_url": "https://www.instagram.com/tennilo.app/",
       "posts": [
         {
+          "id": "18038127569909767",
+          "caption": "Von der Web-Demo auf die Watch. 🎾⌚ Heute ist ein besonderer Meilenstein erreicht: TENNILO Score läuft auf einer echten Apple Watch! Was als Idee begann, wird Schritt für Schritt Realität. Jetzt wird weiter getestet, optimiert und entwickelt. Der erste Praxistest ist für den 27. Dezember in Bad Saarow geplant. Digital Tennis. Real Passion. 🌐 tennilo.de #TENNILO #TENNILOScore #Tennis #AppleWatch #TennisApp #Meilenstein #AppDevelopment",
+          "image": "assets/instagram/tennilo-1-18038127569909767.jpg",
+          "permalink": "https://www.instagram.com/p/Dgs3hCNETfn/",
+          "timestamp": "2026-12-08T20:31:33+0000"
+        },
+        {
           "id": "18112009838252467",
           "caption": "Vereinsleben. Auf einen Blick. 🖥️ TENNILO ClubDisplay bringt Vereinsinformationen auf einen Bildschirm. BASIC für die automatische Anzeige, PLUS für interaktive Möglichkeiten. Der Neuenhagener Tennisclub ist unser Pilotverein. ClubDisplay ist eines von vier TENNILO-Projekten, die wir mit Founders weiterentwickeln möchten. Mehr zur Pilotphase und zu Founders: tennilo.de/founders/. #TENNILO #ClubDisplay #Tennisverein #TENNILOFounders #Vereinstennis",
-          "image": "assets/instagram/tennilo-1-18112009838252467.jpg",
+          "image": "assets/instagram/tennilo-2-18112009838252467.jpg",
           "permalink": "https://www.instagram.com/reel/Dgr5wLEMycE/",
           "timestamp": "2026-12-08T11:31:48+0000"
         },
         {
           "id": "18113864357621876",
           "caption": "💬 Dein Verein. Deine Turniere. Deine Ideen. tennilo entsteht für Tennisvereine – und deshalb wollen wir wissen, was euch bei der Turnierorganisation wirklich wichtig ist. Was sollten wir in der Entwicklung besonders priorisieren? 1️⃣ Mehr Turnierformate 2️⃣ Eine noch übersichtlichere Live-Ansicht 3️⃣ Flexiblere Spielpläne Oder fehlt etwas ganz anderes? 👇 Schreib deine Wunschfunktion in die Kommentare. Wir sammeln eure Ideen für die weitere Entwicklung von tennilo. #tennilo #Tennisverein #Vereins",
-          "image": "assets/instagram/tennilo-2-18113864357621876.jpg",
+          "image": "assets/instagram/tennilo-3-18113864357621876.jpg",
           "permalink": "https://www.instagram.com/p/Dgj6UDzCCoX/",
           "timestamp": "2026-12-05T09:03:02+0000"
-        },
-        {
-          "id": "17895237006456372",
-          "caption": "Vier Projekte. Eine Vision. 🎾 Score – Spielstand am Handgelenk. Tournament – Turnierorganisation. Umpire – digitale Unterstützung für Offizielle. ClubDisplay – das Vereinsleben im Blick. Wische durch die Produktfamilie und entdecke, woran wir arbeiten. Die Projekte befinden sich in unterschiedlichen Entwicklungsphasen. TENNILO Founders: Finanzierungsstart am 14.12. um 10 Uhr auf Startnext. Alle Infos unter tennilo.de/founders/. #TENNILO #TENNILOFounders #Tennis #Tennisverein #Startnext",
-          "image": "assets/instagram/tennilo-3-17895237006456372.jpg",
-          "permalink": "https://www.instagram.com/p/DgfB0ToCCYC/",
-          "timestamp": "2026-12-03T11:32:16+0000"
         }
       ]
     }
