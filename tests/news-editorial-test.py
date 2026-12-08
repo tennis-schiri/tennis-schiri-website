@@ -14,23 +14,25 @@ dashboard = home[start:end]
 assert dashboard.count('<article class="home-news-card') == 3, "Expected feature and two compact items"
 assert dashboard.count('home-news-featured') == 1, "Only one article should be featured"
 assert dashboard.count('home-news-compact') == 2, "Two compact links required"
-for anchor in ("website-relaunch-2026", "livescore-2026"):
+# The homepage always shows the three newest published articles; older entries remain in the archive.
+items = re.findall(r'<details class="news-article-detail(?: news-article-featured)?" name="news-articles" id="([^"]+)"><summary>.*?<time datetime="([^"]+)">', news, re.S)
+assert len(items) >= 4, "Published articles missing"
+dates = [date for _, date in items]
+assert dates == sorted(dates, reverse=True), "News must be newest first"
+latest = [anchor for anchor, _ in items[:3]]
+links = re.findall(r'href="aktuelles/#([^"]+)"', dashboard)
+assert list(dict.fromkeys(links)) == latest, "Homepage must link to the three newest articles"
+for anchor in ("score-watch-meilenstein-2026-12-08", "winter-lk-cup-2026-12-01", "website-relaunch-2026", "livescore-2026"):
     assert f'id="{anchor}"' in news, f"Published source missing: {anchor}"
-    assert f'href="aktuelles/#{anchor}"' in dashboard, f"Homepage reference missing: {anchor}"
+assert f'news-article-featured" name="news-articles" id="{latest[0]}"' in news, "Newest article must be featured"
+assert news.count('news-article-featured"') == 1, "Only the latest article should be featured"
+assert '<time datetime="2026-12-08">' in news and '<time datetime="2026-12-01">' in news
+assert "../assets/score-watch-meilenstein-2026-12-08.webp" in news
+assert (root / "public/assets/score-watch-meilenstein-2026-12-08.webp").is_file(), "Original Watch photo missing"
 assert 'id="regelworkshop-anmeldung"' in home, "Workshop registration anchor missing"
 assert 'assets/news-editorial.css?v=1' in home, "New layout CSS not loaded"
 assert '.news-dashboard .home-news-secondary' in style, "Secondary layout missing"
 assert '@media(max-width:600px)' in style, "Mobile news layout missing"
-
-# Approved on 01.12.2026 for immediate publication with an explicitly requested live deploy.
-assert 'id="winter-lk-cup-2026-12-01"' in news, "Approved December article missing"
-assert '<time datetime="2026-12-01">' in news, "Publication date missing"
-assert news.count('news-article-featured"') == 1, "Only the latest article should be featured"
-assert 'href="aktuelles/#winter-lk-cup-2026-12-01"' in dashboard, "Latest article missing from homepage"
-assert 'href="aktuelles/#website-relaunch-2026"' in dashboard, "Second article missing"
-assert 'href="aktuelles/#livescore-2026"' in dashboard, "Third article missing"
-assert news.index('id="winter-lk-cup-2026-12-01"') < news.index('id="website-relaunch-2026"') < news.index('id="livescore-2026"'), "Chronological article order changed"
-assert dashboard.index('href="aktuelles/#winter-lk-cup-2026-12-01"') < dashboard.index('href="aktuelles/#website-relaunch-2026"') < dashboard.index('href="aktuelles/#livescore-2026"'), "Homepage chronology changed"
 assert 'https://www.tennis.de/spielen/spielbetrieb/turniersuche.html#detail/870385' in news, "Official tournament registration link missing"
 assert '25. Dezember 2026, 18:00 Uhr' in news, "Deadline missing"
-print("News: approved December article first, November and June follow, official registration and dates verified.")
+print("News: chronological archive, latest three homepage links, Watch photo and tournament registration verified.")
