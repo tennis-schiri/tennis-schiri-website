@@ -316,7 +316,33 @@ jobs:
                                   pw[0].clear();pw[0].send_keys(os.environ['NULIGA_PASSWORD'])
                                   submits[0].click();time.sleep(5);browser_host()
                       if browser_host()!='tende-apps.liga.nu': print('APP_AUTH_NOT_CONFIRMED');sys.exit(2)
+                      # Inspect exact aggregate nodes and accessible badge attributes, without raw HTML or names.
                       result=read_view('Turnier')
+                      payload=b.execute_script("""
+                      const matches=Array.from(document.querySelectorAll('body *')).filter(e=>e.getClientRects().length && Array.from(e.childNodes).some(n=>n.nodeType===3 && /\\b\\d+\\s+Zulassungen\\b/i.test(n.textContent)));
+                      return matches.map(e=>{
+                        let p=e;
+                        const ancestors=[];
+                        for(let i=0;p && i<6;i++,p=p.parentElement){
+                          const t=p.innerText||'';
+                          if(t.length>800) break;
+                          ancestors.push({tag:p.tagName,cls:typeof p.className==='string'?p.className:'',lines:t.split('\\n'),attrs:Array.from(p.querySelectorAll('[title],[aria-label],[data-bs-original-title],[data-tooltip]')).map(x=>[x.getAttribute('title'),x.getAttribute('aria-label'),x.getAttribute('data-bs-original-title'),x.getAttribute('data-tooltip')]).slice(0,30)});
+                        }
+                        return {text:e.innerText,ancestors};
+                      });
+                      """)
+                      allowed=re.compile(r'^(?:(?:Aktuell|aktuell|bereits|Bereits|Damen|Herren|Mixed|Aktive|U14|U18|männlich|weiblich|Einzel|Doppel|offen|Meldungen?|Zulassungen?|Zugelassen|gemeldet|neue|neu|offene|unbearbeitete|ausstehende|bestätigte|gesamt|insgesamt|Anzahl|Teilnehmer|Teams?|Spieler|Hauptfeld|Warteliste|davon|keine|LK|[mMwW]|\\d{1,4})[\\s()/,:.\\-–]*)+$',re.I)
+                      def filtered(v):
+                          v=' '.join((v or '').split())
+                          return v if len(v)<120 and allowed.fullmatch(v) else ''
+                      for card in payload:
+                          print('ADMISSION_NODE',filtered(card['text']))
+                          for i,a in enumerate(card['ancestors']):
+                              print('CARD_STRUCTURE',i,a['tag'],a['cls'][:100],[(j,filtered(t)) for j,t in enumerate(a['lines']) if filtered(t)])
+                              for attrs in a['attrs']:
+                                  vs=[filtered(v) for v in attrs if v]
+                                  if any(vs):print('CARD_ACCESSIBLE',vs)
+                      sys.exit(0)
                       # Registration controls are card actions, not a table. Read their accessible
                       # labels and numeric badges; open only the explicit Meldungen/Zulassungen view.
                       controls=b.execute_script("""
