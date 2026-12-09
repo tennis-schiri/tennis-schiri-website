@@ -10,7 +10,7 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - run: python -m pip install --quiet requests beautifulsoup4 selenium==4.38.0
       - name: Turnierübersicht ausschließlich lesend abrufen
@@ -311,17 +311,78 @@ jobs:
                                   links=[e for e in b.find_elements(By.CSS_SELECTOR,'a') if e.is_displayed() and re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',e.text.strip(),re.I)]
                                   print('BROWSER_COMP_TAB_MATCHES',len(links))
                                   if len(links)!=1: sys.exit(2)
-                                  links[0].click()
-                                  time.sleep(4)
-                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
-                                  print('BROWSER_COMP_OPENED')
-                                  doc=BeautifulSoup(b.page_source,'html.parser')
-                                  for line in b.find_element(By.TAG_NAME,'body').text.splitlines():
-                                      line=' '.join(line.split())
-                                      if re.fullmatch(r'(?:Meldungen(?: gesamt)?|Gemeldet|Teilnehmer(?:zahl)?|Anzahl Meldungen)\s*[:(]?\s*\d+\)?',line,re.I):
-                                          print('BROWSER_EXPLICIT_COUNT',line)
-                                      elif re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?(?:\s+[\d/()]+)+',line,re.I):
-                                          print('BROWSER_COMP_COUNT_LINE',line)
+                                  tab=links[0]
+                                  print('TAB_ATTRIBUTES',b.execute_script('return Array.from(arguments[0].attributes).map(a=>a.name)',tab))
+                                  before=b.find_element(By.TAG_NAME,'body').text
+                                  tab.click()
+                                  for _ in range(10):
+                                      time.sleep(1)
+                                      if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
+                                      if b.find_element(By.TAG_NAME,'body').text!=before: break
+                                  print('BROWSER_COMP_OPENED','TEXT_CHANGED',b.find_element(By.TAG_NAME,'body').text!=before)
+                                  time.sleep(2)
+                                  # Restrict output to known tennis and registration vocabulary, never player names,
+                                  # account identifiers, raw HTML, session addresses or personal data.
+                                  vocab=re.compile(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Junioren|Juniorinnen|Einzel|Doppel|Konkurrenzen?|Bewerb(?:e)?|Wettbewerb(?:e)?|Meld(?:ungen?|eliste[n]?|ezahl|eschluss|estatus)|gemeldet|Teilnehmer(?:zahl|liste[n]?)?|Anmeldungen?|Anzahl|Teams?|gesamt|Zulassungen?|zugelassen|Warteliste|Wartende|Spieler(?:innen)?|Spielerzahl|Teilnehmerfeld|Hauptfeld|Nebenrunde|Qualifikation|Maximal|Maximum|Min(?:imum)?|Max|Kapazität|LK|Leistungsklasse|Altersklasse|Geschlecht|Kategorie|Status|Name|Nr|offen|geschlossen|aktiv|inaktiv|Feldgröße|Bewerbe|keine|davon|zurückgezogen|zurück|Übersicht|Speichern|Turniere|Bearbeiten|Anzeigen|Neu|Löschen|Abbrechen)\b',re.I)
+                                  category=re.compile(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Junioren|Juniorinnen|Einzel|Doppel)\b',re.I)
+                                  entry=re.compile(r'\b(?:Meldungen?|gemeldet|Meldezahl|Teilnehmerzahl|Anmeldungen?|Anzahl|Teams?)\b',re.I)
+                                  numeric=re.compile(r'(?<!\d)\d{1,4}(?!\d)')
+                                  def filtered(t,values=False):
+                                      t=' '.join(t.split())
+                                      matches=vocab.findall(t)
+                                      if not matches: return None
+                                      # Numeric values are emitted only for explicit aggregate/category labels
+                                      # or structurally associated competition table cells.
+                                      safe=' '.join(matches)
+                                      if values and (entry.search(t) or category.search(t)):
+                                          if len(t)<160 and not re.search(r'@|https?://|\b\d{5,}\b',t):
+                                              safe+=' | numbers='+','.join(numeric.findall(t))
+                                      return safe
+                                  def inspect_browser(stage):
+                                      global doc
+                                      visible_text=b.find_element(By.TAG_NAME,'body').text
+                                      print('BROWSER_STAGE',stage,'BODY_LENGTH',len(visible_text),'TABLES',len(b.find_elements(By.CSS_SELECTOR,'table')),'FRAMES',len(b.find_elements(By.CSS_SELECTOR,'iframe,frame')))
+                                      for i,line in enumerate(visible_text.splitlines()):
+                                          val=filtered(line,True)
+                                          if val: print('VISIBLE_LABEL',i,val)
+                                      for table in b.find_elements(By.CSS_SELECTOR,'table,[role=table],[role=grid]'):
+                                          if not table.is_displayed(): continue
+                                          rows=table.find_elements(By.CSS_SELECTOR,'tr,[role=row]')
+                                          print('VISIBLE_TABLE_ROWS',len(rows))
+                                          for row in rows:
+                                              if not row.is_displayed(): continue
+                                              cells=row.find_elements(By.XPATH,'./th|./td|./*[@role="cell"]|./*[@role="columnheader"]|./*[@role="gridcell"]')
+                                              texts=[' '.join(c.text.split()) for c in cells]
+                                              # Include selected options/input values only when they are competition terms
+                                              # or numeric values on a confirmed competition row.
+                                              vals=[]
+                                              for c in cells:
+                                                  v=[]
+                                                  for x in c.find_elements(By.CSS_SELECTOR,'input:not([type=hidden]),select'):
+                                                      if not x.is_displayed(): continue
+                                                      value=x.get_attribute('value') or ''
+                                                      if x.tag_name=='select':
+                                                          value=' '.join(y.text for y in x.find_elements(By.CSS_SELECTOR,'option:checked'))
+                                                      if category.search(value) or re.fullmatch(r'\d{1,4}',value): v.append(value)
+                                                  vals.append(' '.join(v))
+                                              rowcat=any(category.search(t) for t in texts+vals)
+                                              if rowcat or any(entry.search(t) for t in texts) or any(c.tag_name=='th' for c in cells):
+                                                  print('VISIBLE_TABLE_ROW',[(ix,filtered(t,True) or ('NUM '+t if rowcat and re.fullmatch(r'[\d /.,()-]{1,20}',t) else ''),filtered(v,True) or ('NUM '+v if rowcat and re.fullmatch(r'[\d /.,()-]{1,20}',v) else '')) for ix,(t,v) in enumerate(zip(texts,vals))])
+                                      for x in b.find_elements(By.CSS_SELECTOR,'a,button,[role=tab],input[type=button],input[type=submit]'):
+                                          if not x.is_displayed(): continue
+                                          t=x.text or x.get_attribute('aria-label') or x.get_attribute('title') or x.get_attribute('value') or ''
+                                          val=filtered(t)
+                                          if val and re.search(r'Meld|Teilnehmer|Konkurrenz|Bewerb|Spieler',val,re.I): print('VISIBLE_CONTROL',x.tag_name,val)
+                                      doc=BeautifulSoup(b.page_source,'html.parser')
+                                  inspect_browser('Konkurrenzen')
+                                  frames=b.find_elements(By.CSS_SELECTOR,'iframe,frame')
+                                  for frame in frames:
+                                      if not frame.is_displayed(): continue
+                                      src=frame.get_attribute('src') or ''
+                                      if urlparse(src).hostname!='tvbb.liga.nu': continue
+                                      b.switch_to.frame(frame)
+                                      try: inspect_browser('Konkurrenzen iframe')
+                                      finally: b.switch_to.default_content()
                               finally:
                                   b.quit()
                           # Inspect only competition descriptions, numeric fields and table labels.
