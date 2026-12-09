@@ -223,6 +223,32 @@ jobs:
                           if len(line)<120 and not re.search(r'@|https?://|\b\d{5,}\b',line) and re.search(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Meldungen?|Gemeldet|Teilnehmerzahl|Anmeldungen?|Teams?)\b',line,re.I):
                               nums=' NUMS '+','.join(re.findall(r'\b\d{1,4}\b',line))
                           print('APP_LABEL',i,' '.join(words)+nums)
+                      # Counts in the application are separate text nodes, not table columns.
+                      lines=[' '.join(x.split()) for x in text.splitlines()]
+                      category_pattern=re.compile(r'^(?:Damen|Herren|Mixed(?: Aktive)?|(?:U\s?(?:14|18)|Junior(?:en|innen)\s*U?\s*(?:14|18))\s*(?:männlich|weiblich|m|w|Junioren|Juniorinnen)?|(?:männlich|weiblich)\s*U\s?(?:14|18)|[MW]\s?U\s?(?:14|18))(?:\s+(?:30|Einzel|Doppel|offen|Aktive))*$',re.I)
+                      numeric_pair=re.compile(r'^\s*\d{1,4}\s*(?:[/|:]\s*\d{1,4})?\s*$')
+                      labels_only=re.compile(r'^(?:(?:Meldungen?|Zulassungen?|Gemeldet|Teilnehmer(?:zahl)?|Anmeldungen?|Anzahl|Hauptfeld|Spieler|Teams?|Einzel|Doppel|offen|Aktive|Warteliste|Zulassungen|Meldephase|Konkurrenzen)(?:\s*[/,:-]?\s*|\s*\(\s*)|\d{1,4}\s*|\)\s*)+$',re.I)
+                      centers=[i for i,line in enumerate(lines) if re.search(r'Meldungen?\s*[/|]\s*Zulassungen?',line,re.I)]
+                      print('APP_COUNT_LABEL_OCCURRENCES',len(centers))
+                      for i in sorted(set(k for c in centers for k in range(max(0,c-5),min(len(lines),c+7)))):
+                          line=lines[i]
+                          if category_pattern.fullmatch(line) or numeric_pair.fullmatch(line) or labels_only.fullmatch(line):
+                              print('APP_CONTEXT',i,line)
+                          elif line:
+                              # For nonstandard competition names, return only known age/gender and type words.
+                              words=re.findall(r'\b(?:U\s?14|U\s?18|männlich|weiblich|Junioren|Juniorinnen|Jungen|Mädchen|Damen|Herren|Mixed|Einzel|Doppel|Meldungen?|Zulassungen?|Hauptfeld|Spieler|LK|offen|Aktive)\b',line,re.I)
+                              if words: print('APP_CONTEXT_TERMS',i,' '.join(words))
+                      # Also inspect the smallest DOM nodes surrounding explicit count labels.
+                      for el in b.find_elements(By.XPATH,"//*[normalize-space(text())='Meldungen / Zulassungen' or normalize-space(text())='Meldungen/Zulassungen']"):
+                          if not el.is_displayed(): continue
+                          node=el
+                          for depth in range(3):
+                              try:
+                                  node=node.find_element(By.XPATH,'..')
+                                  fragments=[' '.join(t.split()) for t in node.text.splitlines()]
+                                  filtered=[t for t in fragments if category_pattern.fullmatch(t) or numeric_pair.fullmatch(t) or labels_only.fullmatch(t)]
+                                  if filtered and len(fragments)<=16: print('APP_COUNT_NODE',depth,filtered)
+                              except Exception: break
                       result={}
                       for table in b.find_elements(By.CSS_SELECTOR,'table,[role=table],[role=grid]'):
                           if not table.is_displayed(): continue
