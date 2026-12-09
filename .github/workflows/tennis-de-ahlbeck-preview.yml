@@ -88,6 +88,16 @@ jobs:
               if doc.select_one('input[type=password]') or re.search(r'ungültiger benutzername|passwort.*ungültig|captcha|bestätigungscode',doc.get_text(' ',strip=True),re.I):
                   print('LOGIN_NOT_CONFIRMED');sys.exit(2)
               print('LOGIN_FORM_CLOSED',urlparse(r.url).hostname)
+              print('PAGE_PATH',urlparse(r.url).path.split('/wa/')[0], 'PAGE_LENGTH',len(r.text))
+              # Only fixed, generic navigation labels; no account names or private links.
+              for a in doc.select('a[href]'):
+                  label=' '.join(a.stripped_strings)
+                  if re.fullmatch(r'(?:Turnier\w*(?:\s+\w+){0,3}|Meine\s+(?:Turniere|Veranstaltungen)|Veranstaltung\w*|Vereins\w*|Mitglieder\w*|Spielbetrieb|Verwaltung|Administration|Startseite|Home|Übersicht|Logout|Abmelden|Ausloggen|Login|Anmelden|\w*bereich|\w*portal|Saison|Verband|TVBB|Tennis|Persönlicher\s+Bereich)',label,re.I):
+                      print('GENERIC_NAV',label)
+              for tag in doc.select('iframe[src],frame[src]'):
+                  print('FRAME_HOST',urlparse(urljoin(r.url,tag.get('src'))).hostname)
+              print('LOGOUT_PRESENT',bool(re.search(r'abmelden|ausloggen|logout',doc.get_text(' ',strip=True),re.I)))
+              print('LOGIN_PRESENT',bool(re.search(r'bitte melden sie sich an|bitte loggen sie sich ein',doc.get_text(' ',strip=True),re.I)))
               if urlparse(r.url).hostname!='tvbb.liga.nu': print('TVBB_RETURN_NOT_CONFIRMED');sys.exit(2)
               for i in range(2):
                   rows=[]
