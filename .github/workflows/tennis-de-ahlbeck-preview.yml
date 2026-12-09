@@ -317,6 +317,68 @@ jobs:
                                   submits[0].click();time.sleep(5);browser_host()
                       if browser_host()!='tende-apps.liga.nu': print('APP_AUTH_NOT_CONFIRMED');sys.exit(2)
                       result=read_view('Turnier')
+                      # Registration controls are card actions, not a table. Read their accessible
+                      # labels and numeric badges; open only the explicit Meldungen/Zulassungen view.
+                      controls=b.execute_script("""
+                      return Array.from(document.querySelectorAll('a,button,[role=button]')).filter(e=>{
+                        const t=(e.innerText||e.getAttribute('aria-label')||'').trim();
+                        return e.getClientRects().length && /Meldungen/i.test(t) && /Zulassungen/i.test(t) && t.length<100;
+                      }).map(e=>{
+                        let p=e;let scope=null;
+                        for(let i=0;p && i<10;i++,p=p.parentElement){
+                          const t=(p.innerText||'').trim();
+                          if(t.length<650 && /(?:Mixed|Herren|Damen|U14|U18)/i.test(t) && /Zulassungen/i.test(t)){scope=p;break;}
+                        }
+                        return {element:e, text:e.innerText, title:e.getAttribute('title'), aria:e.getAttribute('aria-label'),
+                          tag:e.tagName, scope:scope?.innerText||'', attrs:Array.from(e.querySelectorAll('[title],[aria-label],[data-bs-original-title],[data-tooltip]')).map(x=>[x.getAttribute('title'),x.getAttribute('aria-label'),x.getAttribute('data-bs-original-title'),x.getAttribute('data-tooltip')]).slice(0,20)};
+                      });
+                      """)
+                      print('ENTRY_CONTROLS',len(controls))
+                      def safe_label(v):
+                          if not v: return ''
+                          v=' '.join(v.split())
+                          if len(v)>160 or re.search(r'@|https?://|\b\d{5,}\b',v): return ''
+                          if re.fullmatch(r'[\d\s/|:.,()–—−+•-]{1,35}',v): return v
+                          if not re.search(r'Meld|Zulassung|Teilnehmer|Damen|Herren|Mixed|U14|U18|Einzel|Doppel|Hauptfeld|Warteliste|Spieler|Teams',v,re.I): return ''
+                          words=re.findall(r'\b(?:Damen|Herren|Mixed|Aktive|U14|U18|männlich|weiblich|Einzel|Doppel|Meldungen?|Meldeliste|Zulassungen?|zugelassen|gemeldet|neue|neu|offene|offen|ausstehend|ausstehende|unbearbeitet|unbearbeitete|bearbeitet|bereits|gesamt|insgesamt|Anzahl|Teilnehmer|Teilnehmerzahl|Teams?|Spieler|Hauptfeld|Warteliste|davon|direkt|Direkte|Automatisch|Manuell|Aktuell|aktuelle|akzeptiert|bestätigt|bestätigte|zurückgezogen|zurückgezogene|abgelehnt)\b|\b\d{1,4}\b',v,re.I)
+                          return ' '.join(words)
+                      mixed=[]
+                      for item in controls:
+                          print('ENTRY_CONTROL',item['tag'],'TEXT',safe_label(item['text']),'TITLE',safe_label(item['title']),'ARIA',safe_label(item['aria']))
+                          for attrs in item['attrs']:
+                              vals=[safe_label(v) for v in attrs if v]
+                              if any(vals): print('ENTRY_CONTROL_LABELS',vals)
+                          fragments=[safe_label(x) for x in item['scope'].splitlines()]
+                          print('ENTRY_CARD', [x for x in fragments if x])
+                          if re.search(r'\bMixed\b',item['scope'],re.I): mixed.append(item)
+                      print('MIXED_ENTRY_CONTROL_COUNT',len(mixed))
+                      if mixed:
+                          # The source contains two presentation variants of the same view. Prefer
+                          # the first visible matching control in the exact Mixed card.
+                          el=mixed[0]['element']
+                          el.click();time.sleep(4);browser_host()
+                          text=b.find_element(By.TAG_NAME,'body').text
+                          print('MIXED_VIEW_OPENED','LABEL_MATCH',bool(re.search(r'Mixed|Meldungen|Zulassungen',text,re.I)))
+                          for i,line in enumerate(text.splitlines()):
+                              val=safe_label(line)
+                              if val and re.search(r'Meld|Zulass|Teilnehmer|Team|Mixed|Warteliste|Hauptfeld|Spieler',val,re.I):
+                                  print('MIXED_VIEW_LABEL',i,val)
+                          for table in b.find_elements(By.CSS_SELECTOR,'table,[role=grid],[role=table]'):
+                              if not table.is_displayed(): continue
+                              heads=[' '.join(x.text.split()) for x in table.find_elements(By.CSS_SELECTOR,'thead th,[role=columnheader]')]
+                              rows=[x for x in table.find_elements(By.CSS_SELECTOR,'tbody tr,[role=row]') if x.is_displayed() and x.find_elements(By.CSS_SELECTOR,'td,[role=gridcell],[role=cell]')]
+                              allowed_head=re.compile(r'^(?:Nr\.?|Name|Team|Spieler(?:in)?|Spieler [12]|Partner(?:in)?|Status|Meldestatus|Meldung|Zulassung|LK|Verein|Meldedatum|Datum|Meldungen|Zulassungen)$',re.I)
+                              print('MIXED_LIST_SHAPE','ROWS',len(rows),'HEADERS',[(i,h) for i,h in enumerate(heads) if allowed_head.fullmatch(h)])
+                              # Only aggregate known registration states, not names or row content.
+                              state_idx=[i for i,h in enumerate(heads) if re.fullmatch(r'Status|Meldestatus|Meldung|Zulassung',h,re.I)]
+                              states={}
+                              for row in rows:
+                                  cells=row.find_elements(By.XPATH,'./td|./*[@role="gridcell"]|./*[@role="cell"]')
+                                  for i in state_idx:
+                                      if i<len(cells):
+                                          val=' '.join(cells[i].text.split())
+                                          if re.fullmatch(r'zugelassen|gemeldet|offen|neu|wartend|Warteliste|abgelehnt|zurückgezogen|bestätigt|nicht zugelassen|angemeldet|ausstehend',val,re.I): states[val]=states.get(val,0)+1
+                              if states: print('MIXED_STATE_COUNTS',states)
                       if not result:
                           tabs=[]
                           for el in b.find_elements(By.CSS_SELECTOR,'a,button,[role=tab]'):
