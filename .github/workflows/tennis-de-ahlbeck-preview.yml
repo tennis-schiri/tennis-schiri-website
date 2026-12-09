@@ -147,7 +147,31 @@ jobs:
               matches=inspect()
               if not matches:
                   # Only a plain link explicitly labeled as the relevant year; no edit or save forms.
-                  if follow(re.compile(r'^(?:Turniere\s+|Saison\s+)?2026$'),'Turniere 2026'): matches=inspect()
+                  # Read visible year controls, not session identifiers or private names.
+                  for tag in doc.select('a[href],button,input[type=submit],input[type=button],option,select'):
+                      label=' '.join(tag.stripped_strings)
+                      if tag.name=='input': label=str(tag.get('value',''))
+                      title=str(tag.get('title',''))
+                      if re.search(r'\b202[567]\b',label+' '+title):
+                          print('YEAR_CONTROL',tag.name,'YEARS',re.findall(r'\b202[567]\b',label+' '+title),'TURNIERE',bool(re.search(r'Turnier',label+' '+title,re.I)),'LABEL',label if re.fullmatch(r'[\s0-9()/–\-:.,]*(?:Turniere|Saison|Spieljahr)?[\s0-9()/–\-:.,]*',label,re.I) else '(other)')
+                  candidates=[]
+                  for a in doc.select('a[href]'):
+                      label=' '.join(a.stripped_strings)
+                      title=str(a.get('title','') or a.get('aria-label',''))
+                      if not (re.fullmatch(r'(?:Turniere\s+|Saison\s+|Spieljahr\s+)?2026(?:\s*\(\d+\))?\s*[:»›]?',label,re.I) or re.fullmatch(r'Turniere\s+2026(?:\s*\(\d+\))?',title,re.I)): continue
+                      link=urljoin(r.url,a['href'])
+                      if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and link not in candidates: candidates.append(link)
+                  print('YEAR_LINKS',len(candidates))
+                  if len(candidates)==1:
+                      r=request('GET',candidates[0]);doc=parse(r);print('NAV_OPENED Turniere 2026');matches=inspect()
+                  elif len(candidates)==0:
+                      for frm in doc.select('form'):
+                          selects=[]
+                          for sel in frm.select('select'):
+                              opts=[' '.join(o.stripped_strings) for o in sel.select('option')]
+                              years=[x for x in opts if re.fullmatch(r'(?:Turniere\s+|Saison\s+)?20\d{2}',x,re.I)]
+                              if years: selects.append(years)
+                          if selects: print('YEAR_FORM',frm.get('method','get'),'YEAR_OPTIONS',selects)
               print('TARGET_ROWS',len(matches))
               if len(matches)!=1: sys.exit(2)
               row=matches[0]
