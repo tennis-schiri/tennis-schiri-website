@@ -27,7 +27,7 @@ jobs:
           s=requests.Session()
           s.headers['User-Agent']='Mozilla/5.0 (compatible; TennisSchiri-ReadOnly/1.0)'
           def safe(u):
-              a=urlparse(u);return a.scheme=='https' and a.hostname in ('tvbb.liga.nu','tende-id.liga.nu') and not a.username and not a.password
+              a=urlparse(u);return a.scheme=='https' and a.hostname in ('tvbb.liga.nu','tende-id.liga.nu','tende-apps.liga.nu') and not a.username and not a.password
           def request(method,u,**kw):
               for _ in range(8):
                   if not safe(u):
@@ -177,30 +177,126 @@ jobs:
                               # Public generic icon filename only, no dynamic URLs.
                               icon=src.rsplit('/',1)[-1]
                               print('ROW_ICON',desc(str(img.get('alt',''))+' '+str(img.get('title',''))),icon if re.fullmatch(r'[A-Za-z_-]{1,35}\.(?:png|gif|svg|jpg)',icon) else '(other)')
-                  # No application editing actions are clicked. Read an explicitly labeled entry/admin link only.
+                  # The official tournament title links to the separate tournament application,
+                  # not the adjacent application edit icon. Follow that exact link only.
                   actions=[]
                   for a in row.select('a[href]'):
                       l=label(a)
                       u=urljoin(r.url,a['href'])
-                      if re.search(r'Meldeliste|Meldungsverwaltung|Teilnehmerverwaltung|Turnierorganisation|Turnierdurchführung|nuTurnier|Turnierverwaltung',l,re.I) and not deny.search(l) and safe(u) and urlparse(u).hostname=='tvbb.liga.nu':
+                      p=urlparse(u)
+                      if p.scheme=='https' and p.hostname=='tende-apps.liga.nu' and not p.username and not p.password and not p.port and not deny.search(l):
                           actions.append(u)
                   actions=list(dict.fromkeys(actions))
-                  print('ENTRY_ADMIN_LINKS',len(actions))
-                  if len(actions)==1:
-                      go(actions[0],'Teilnehmerverwaltung')
-                      report('Teilnehmerverwaltung')
-                      found=[]
-                      for table in doc.select('table'):
-                          heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
-                          idx=[i for i,h in enumerate(heads) if re.fullmatch(r'Meldungen|Gemeldet|Teilnehmerzahl|Anmeldungen|Anzahl Meldungen',h.get_text(' ',strip=True),re.I)]
-                          for tr in table.select('tr'):
-                              cells=[x.get_text(' ',strip=True) for x in tr.find_all('td',recursive=False)]
-                              cat=next((x for x in cells if re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?',x,re.I)),None)
-                              for i in idx:
-                                  if cat and i<len(cells) and re.fullmatch(r'\d{1,5}',cells[i]):
-                                      found.append((cat,int(cells[i])))
-                      if found:
-                          print('VERIFIED_COUNTS',found);sys.exit(0)
+                  print('TOURNAMENT_APP_LINKS',len(actions))
+                  if len(actions)!=1: sys.exit(2)
+                  go(actions[0],'Turnieranwendung')
+                  print('APP_HOST',urlparse(r.url).hostname,'PAGE_LENGTH',len(r.text))
+                  print('APP_TARGET_TITLE',bool(re.search(r'SUNBALL|Winter.{0,30}LK.{0,30}Cup',doc.get_text(' ',strip=True),re.I)))
+                  print('APP_LOGIN_FIELDS',len(doc.select('input[type=password]')))
+                  # Use browser to render the authenticated app; cookies stay in their proper domains.
+                  from selenium import webdriver
+                  from selenium.webdriver.common.by import By
+                  from selenium.webdriver.chrome.options import Options
+                  from selenium.webdriver.support.ui import WebDriverWait
+                  import time
+                  opts=Options()
+                  for opt in ('--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1080','--lang=de-DE'): opts.add_argument(opt)
+                  b=webdriver.Chrome(options=opts)
+                  cat=re.compile(r'^(?:Damen|Herren|Mixed|Jungen|Mädchen)(?:\s+(?:U)?\d{1,2})?(?:\s+(?:Einzel|Doppel|Mixed))?(?:\s+\d{1,2})?(?:\s+\([^)]{1,20}\))?$',re.I)
+                  aggregate=re.compile(r'^(?:Meldungen?|Gemeldet|Anmeldungen?|Teilnehmer(?:zahl)?|Meldezahl|Anzahl Meldungen|Meld\.|Teams)(?:\s*\(.*?\))?$',re.I)
+                  safe_words=re.compile(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Einzel|Doppel|Konkurrenzen?|Bewerb(?:e)?|Meldungen?|Meldeliste[n]?|Gemeldet|Meldezahl|Teilnehmer(?:zahl|liste[n]?)?|Anmeldungen?|Anzahl|Teams?|gesamt|Zulassungen?|zugelassen|Warteliste|Wartende|Spieler(?:innen)?|Spielerzahl|Teilnehmerfeld|Hauptfeld|Nebenrunde|Qualifikation|Maximal|Maximum|Min|Max|Kapazität|LK|Leistungsklasse|Altersklasse|Geschlecht|Kategorie|Status|Name|Nr|offen|geschlossen|Feldgröße|keine|davon|zurückgezogen|Übersicht|Turniere|Bearbeiten|Anzeigen|Neu|Löschen|Abbrechen|Login|Anmelden|Abmelden|Passwort)\b',re.I)
+                  def browser_host():
+                      host=urlparse(b.current_url).hostname
+                      if host not in ('tvbb.liga.nu','tende-id.liga.nu','tende-apps.liga.nu'): raise ValueError('unexpected browser host')
+                      return host
+                  def read_view(stage):
+                      host=browser_host()
+                      print('APP_VIEW',stage,host)
+                      text=b.find_element(By.TAG_NAME,'body').text
+                      print('APP_VISIBLE_LENGTH',len(text),'TITLE_MATCH',bool(re.search(r'SUNBALL|Winter.{0,30}LK.{0,30}Cup',text,re.I)))
+                      for i,line in enumerate(text.splitlines()):
+                          line=' '.join(line.split())
+                          words=safe_words.findall(line)
+                          if not words: continue
+                          # Numbers only on short, explicitly aggregate/competition lines.
+                          nums=''
+                          if len(line)<120 and not re.search(r'@|https?://|\b\d{5,}\b',line) and re.search(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Meldungen?|Gemeldet|Teilnehmerzahl|Anmeldungen?|Teams?)\b',line,re.I):
+                              nums=' NUMS '+','.join(re.findall(r'\b\d{1,4}\b',line))
+                          print('APP_LABEL',i,' '.join(words)+nums)
+                      result={}
+                      for table in b.find_elements(By.CSS_SELECTOR,'table,[role=table],[role=grid]'):
+                          if not table.is_displayed(): continue
+                          headers=[' '.join(x.text.split()) for x in table.find_elements(By.CSS_SELECTOR,'thead th,[role=columnheader]')]
+                          if not headers:
+                              rows=table.find_elements(By.CSS_SELECTOR,'tr,[role=row]')
+                              if rows: headers=[' '.join(x.text.split()) for x in rows[0].find_elements(By.CSS_SELECTOR,'th')]
+                          print('APP_TABLE_HEADERS',[(i,' '.join(safe_words.findall(h))) for i,h in enumerate(headers)],'ROWS',len(table.find_elements(By.CSS_SELECTOR,'tr,[role=row]')))
+                          indexes=[i for i,h in enumerate(headers) if aggregate.fullmatch(h)]
+                          for tr in table.find_elements(By.CSS_SELECTOR,'tr,[role=row]'):
+                              if not tr.is_displayed(): continue
+                              cells=[' '.join(x.text.split()) for x in tr.find_elements(By.XPATH,'./td|./th|./*[@role="cell"]|./*[@role="gridcell"]')]
+                              category=next((x for x in cells if cat.fullmatch(x)),None)
+                              if not category: continue
+                              print('APP_CATEGORY_ROW',category,[(i,v) for i,v in enumerate(cells) if re.fullmatch(r'[\d /.,()-]{1,25}',v)])
+                              for i in indexes:
+                                  if i<len(cells) and re.fullmatch(r'\d{1,5}',cells[i]):
+                                      result[(category,headers[i])]=int(cells[i])
+                      for (category,h),v in result.items(): print('VERIFIED_COMPETITION',category,h,v)
+                      return result
+                  try:
+                      b.set_page_load_timeout(35)
+                      # Establish domain context for the original session, without leaking cookie values.
+                      b.get('https://tvbb.liga.nu/')
+                      browser_host();b.delete_all_cookies()
+                      for c in s.cookies:
+                          if c.domain.lstrip('.') not in ('tvbb.liga.nu','liga.nu'): continue
+                          cookie={'name':c.name,'value':c.value,'path':c.path or '/','secure':bool(c.secure)}
+                          if c.domain: cookie['domain']=c.domain
+                          if c.expires and c.expires>time.time(): cookie['expiry']=int(c.expires)
+                          b.add_cookie(cookie)
+                      b.get(actions[0]);browser_host()
+                      time.sleep(5)
+                      # The app may establish a separate login via the central identity service.
+                      # Transfer only app/identity cookies from the already authenticated HTTP session
+                      # to the matching domain; no credential submission on the app itself.
+                      if browser_host() in ('tende-id.liga.nu','tende-apps.liga.nu'):
+                          host=browser_host()
+                          for c in s.cookies:
+                              if c.domain.lstrip('.') not in (host,'liga.nu'): continue
+                              cookie={'name':c.name,'value':c.value,'path':c.path or '/','secure':bool(c.secure)}
+                              if c.domain: cookie['domain']=c.domain
+                              if c.expires and c.expires>time.time(): cookie['expiry']=int(c.expires)
+                              b.add_cookie(cookie)
+                          b.refresh();time.sleep(5);browser_host()
+                      if browser_host()=='tende-id.liga.nu':
+                          # Submit only an unambiguous original identity-provider password form.
+                          pw=[x for x in b.find_elements(By.CSS_SELECTOR,'input[type=password]') if x.is_displayed()]
+                          if len(pw)==1:
+                              form=pw[0].find_element(By.XPATH,'ancestor::form[1]')
+                              action=urlparse(urljoin(b.current_url,form.get_attribute('action') or b.current_url))
+                              if action.scheme!='https' or action.hostname!='tende-id.liga.nu': raise ValueError('unexpected login action')
+                              users=[x for x in form.find_elements(By.CSS_SELECTOR,'input[type=text],input[type=email],input[autocomplete=username]') if x.is_displayed()]
+                              submits=[x for x in form.find_elements(By.CSS_SELECTOR,'button[type=submit],input[type=submit]') if x.is_displayed()]
+                              if len(users)<=1 and len(submits)==1:
+                                  if users: users[0].clear();users[0].send_keys(os.environ['NULIGA_USERNAME'])
+                                  pw[0].clear();pw[0].send_keys(os.environ['NULIGA_PASSWORD'])
+                                  submits[0].click();time.sleep(5);browser_host()
+                      if browser_host()!='tende-apps.liga.nu': print('APP_AUTH_NOT_CONFIRMED');sys.exit(2)
+                      result=read_view('Turnier')
+                      if not result:
+                          tabs=[]
+                          for el in b.find_elements(By.CSS_SELECTOR,'a,button,[role=tab]'):
+                              if not el.is_displayed() or not el.is_enabled(): continue
+                              t=' '.join((el.text or el.get_attribute('aria-label') or '').split())
+                              if re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',t,re.I): tabs.append(el)
+                          print('APP_COMPETITION_TABS',len(tabs))
+                          if len(tabs)==1:
+                              tabs[0].click();time.sleep(5);browser_host()
+                              result=read_view('Konkurrenzen')
+                      if result:
+                          print('VERIFIED_COUNTS',[(c,h,v) for (c,h),v in result.items()]);sys.exit(0)
+                  finally:
+                      b.quit()
               print('NO_VERIFIED_COUNTS');sys.exit(2)
           except Exception as e:
               print('READ_TEST_ERROR',type(e).__name__);sys.exit(2)
