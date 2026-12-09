@@ -1,4 +1,4 @@
-name: ROHA Open 2027 – öffentliche nuLiga-Vorschau
+name: Meldezahlen – lesender Test 27 und 29 Dezember
 on:
   push:
     branches:
@@ -10,27 +10,80 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - name: Nur öffentliche ROHA-Turnierdaten prüfen
-        run: python3 scripts/nuliga_import.py --event-id turnier-roha-open-2027
-      - name: Veröffentlichte Detailfelder und Links zum ROHA-Turnier prüfen
+      - name: NK4 – nur Summen aus der öffentlichen Tabelle
         shell: bash
         run: |
           python3 - <<'PY'
-          import sys, re, datetime as dt, json
-          sys.path.insert(0,"scripts")
-          from nuliga_import import download, tournaments_from_html, best_match
-          url, raw = download("2027-06-21")
-          entries = json.load(open("scripts/nuliga-events.json"))["events"]
-          conf = next(e for e in entries if e["id"] == "turnier-roha-open-2027")
-          records = [e for e in tournaments_from_html(raw, dt.date(2027,6,24)) if best_match(e,conf)]
-          print("ROHA_RECORDS:",json.dumps(records,ensure_ascii=False))
-          for match in re.finditer(r"4\.\s*ROHA\s+OPEN\s+2027",raw,re.I):
-              start=raw.rfind("<tr",0,match.start())
-              if start<0: continue
-              print("ROHA_MARKUP:",raw[start:start+6500])
+          from urllib.request import Request,urlopen
+          from html.parser import HTMLParser
+          import re
+          class Tables(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.rows=[]; self.row=None; self.cell=None
+              def handle_starttag(self,t,a):
+                  if t=='tr': self.row=[]
+                  if t in ('td','th') and self.row is not None: self.cell=[]
+              def handle_data(self,d):
+                  if self.cell is not None: self.cell.append(d)
+              def handle_endtag(self,t):
+                  if t in ('td','th') and self.cell is not None:
+                      self.row.append(' '.join(' '.join(self.cell).split()));self.cell=None
+                  if t=='tr' and self.row is not None: self.rows.append(self.row);self.row=None
+          try:
+              with urlopen(Request('https://www.nk4tour.com/de/turniere/details/?turnier_id=63',headers={'User-Agent':'Mozilla/5.0'}),timeout=25) as r:
+                  p=Tables();p.feed(r.read(3000000).decode('utf-8','replace'))
+              header=next((x for x in p.rows if 'Gemeldet' in x and 'Klasse' in x),None)
+              if not header: raise ValueError('Keine Meldespalte')
+              ix=header.index('Gemeldet'); k=header.index('Klasse')
+              results=[]
+              for row in p.rows[p.rows.index(header)+1:]:
+                  if len(row)>max(ix,k) and re.fullmatch(r'\d+',row[ix]) and re.match(r'^(Mädchen|Jungen|Damen|Herren|Mixed)',row[k]):
+                      results.append((row[k],int(row[ix])))
+              if not results: raise ValueError('Keine verifizierbaren Zeilen')
+              print('NK4_COUNTS',results,'TOTAL',sum(v for _,v in results))
+          except Exception as e: print('NK4_ERROR',type(e).__name__,str(e)[:200])
+          PY
+      - name: Browser für öffentliches tennis.de laden
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+      - name: Tennis.de – öffentliche Meldeliste prüfen
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from playwright.sync_api import sync_playwright
+          import re
+          with sync_playwright() as p:
+              browser=p.chromium.launch(headless=True)
+              page=browser.new_page(locale='de-DE')
+              page.goto('https://www.tennis.de/spielen/spielbetrieb/turniersuche.html#detail/870385',wait_until='domcontentloaded',timeout=30000)
+              page.wait_for_timeout(8000)
+              for pattern in [r'^Alle ablehnen$',r'^Nur notwendige',r'^Auswahl bestätigen$',r'^Alles ablehnen$']:
+                  try:
+                      b=page.get_by_role('button',name=re.compile(pattern,re.I))
+                      if b.count() and b.first.is_visible(): b.first.click(timeout=2000);break
+                  except Exception: pass
+              page.wait_for_timeout(4000)
+              print('TENNIS_TITLE',page.title())
+              text=page.locator('body').inner_text()
+              print('TENNIS_EVENT_MATCH',bool(re.search('SUNBALL',text,re.I)))
+              print('TENNIS_LOGIN',bool(re.search('einloggen|anmelden|login',text,re.I)))
+              for el in page.get_by_text(re.compile(r'^Meldeliste(n)?$',re.I)).all():
+                  try:
+                      if el.is_visible(): el.click(timeout=3000);break
+                  except Exception: pass
+              page.wait_for_timeout(4000)
+              text=page.locator('body').inner_text()
+              print('TENNIS_EVENT_MATCH_AFTER',bool(re.search('SUNBALL',text,re.I)))
+              for line in text.splitlines():
+                  if re.search(r'^(?:\d+\s*(?:Meldungen|Teilnehmer|Teams)|(?:Meldungen|Gemeldet|Teilnehmerzahl|Anzahl Meldungen)\s*[:(]?\s*\d+|Meldeliste[n]?|Keine Meldungen|Keine Teilnehmer|Bitte (?:melde|melden)|Nur für angemeldete)',line.strip(),re.I):
+                      print('TENNIS_COUNT_OR_STATUS',line.strip()[:150])
+              for table in page.locator('table').all():
+                  heads=[s.strip() for s in table.locator('thead th').all_inner_texts()]
+                  print('TENNIS_TABLE_HEADERS',heads,'ROWS',table.locator('tbody tr').count())
+              print('TENNIS_VISIBLE_TABS',[s.strip() for s in page.get_by_role('tab').all_inner_texts()])
+              browser.close()
           PY
