@@ -53,13 +53,30 @@ jobs:
               if not os.environ.get('NULIGA_USERNAME') or not os.environ.get('NULIGA_PASSWORD'): print('NO_CREDENTIALS');sys.exit(2)
               r=request('GET','https://tvbb.liga.nu/')
               doc=parse(r)
-              forms=[f for f in doc.select('form') if f.select_one('input[type=password]')]
+              def password_forms(doc):
+                  return [f for f in doc.select('form') if any(str(i.get('type','')).casefold()=='password' for i in f.select('input'))]
+              forms=password_forms(doc)
               print('ROOT_HTTP',r.status_code,'LOGIN_FORMS',len(forms),'HTML_LENGTH',len(r.text))
+              # Diagnostics on public pages only: input TYPES, form methods and host/path (no query or session data).
+              if not forms:
+                  for f in doc.select('form'):
+                      a=urlparse(urljoin(r.url,f.get('action') or r.url))
+                      print('PUBLIC_FORM',f.get('method','get'),a.hostname,a.path,[(i.get('type','text'),i.get('name','')) for i in f.select('input')])
+                  for frame in doc.select('iframe[src],frame[src]'):
+                      a=urlparse(urljoin(r.url,frame.get('src')))
+                      print('PUBLIC_FRAME',a.hostname,a.path)
+                  # The public, documented login-error page also provides the normal login form.
+                  r=request('GET','https://tvbb.liga.nu/static/login_error.htm');doc=parse(r);forms=password_forms(doc)
+                  print('PUBLIC_LOGIN_PAGE_FORMS',len(forms))
+                  if not forms:
+                      for f in doc.select('form'):
+                          a=urlparse(urljoin(r.url,f.get('action') or r.url))
+                          print('PUBLIC_FORM',f.get('method','get'),a.hostname,a.path,[(i.get('type','text'),i.get('name','')) for i in f.select('input')])
               if len(forms)!=1: print('FORM_NOT_FOUND');sys.exit(2)
               form=forms[0]; action=urljoin(r.url,form.get('action') or r.url)
               if not safe(action) or form.get('method','get').casefold()!='post': print('UNEXPECTED_LOGIN_ACTION');sys.exit(2)
-              pwd=form.select('input[type=password][name]')
-              usr=form.select('input[type=text][name],input[type=email][name],input[autocomplete=username][name]')
+              pwd=[i for i in form.select('input[name]') if str(i.get('type','')).casefold()=='password']
+              usr=[i for i in form.select('input[name]') if str(i.get('type','text')).casefold() in ('text','email') or i.get('autocomplete','')=='username']
               usr=list({e.get('name'):e for e in usr}.values())
               if len(pwd)!=1 or len(usr)!=1: print('AMBIGUOUS_FORM',len(usr),len(pwd));sys.exit(2)
               data={e['name']:e.get('value','') for e in form.select('input[type=hidden][name]')}
