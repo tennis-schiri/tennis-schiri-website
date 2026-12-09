@@ -101,6 +101,18 @@ jobs:
               if urlparse(r.url).hostname!='tvbb.liga.nu': print('TVBB_RETURN_NOT_CONFIRMED');sys.exit(2)
               # Navigate only verified links within the authenticated TVBB portal.
               # Never follow edit/delete/create actions or expose account labels, session URLs, or player records.
+              # Diagnose only navigation structure, never user names, URL parameters or form values.
+              for tag in doc.select('a[href],button,input[type=submit],input[type=button]'):
+                  lbl=' '.join(tag.stripped_strings) or str(tag.get('value','')) or str(tag.get('title','')) or str(tag.get('aria-label',''))
+                  href=urljoin(r.url,tag.get('href','')) if tag.has_attr('href') else ''
+                  host=urlparse(href).hostname if href else None
+                  generic=re.search(r'(?:Turnier|Verein|persönlich|Spielbetrieb|Verwaltung|Bereich|Portal|weiter|Zugang|Organisation|Startseite|Home|Login|Abmelden|Logout|Neuenhagen|Bad Saarow|Friedrichsfelde)',lbl,re.I)
+                  if generic:
+                      terms=sorted(set(x.casefold() for x in re.findall(r'Turnier\w*|Verein\w*|persönlich\w*|Spielbetrieb|Verwaltung|Bereich|Portal|weiter|Zugang|Organisation|Startseite|Home|Login|Abmelden|Logout|Neuenhagen|Bad Saarow|Friedrichsfelde',lbl,re.I)))
+                      print('CONTROL_KIND',tag.name,terms,'HOST',host)
+              for frm in doc.select('form'):
+                  a=urlparse(urljoin(r.url,frm.get('action') or r.url))
+                  print('FORM_SHAPE',frm.get('method','get'),a.hostname,[(str(i.get('type','text')),bool(i.get('name'))) for i in frm.select('input')])
               from collections import deque
               queue=deque([(r,doc,0)])
               seen={r.url}
@@ -120,7 +132,8 @@ jobs:
                       if not label: label=alt or ' '.join(x.get('alt','') for x in a.select('img[alt]'))
                       link=urljoin(page.url,a['href'])
                       if not safe(link) or urlparse(link).hostname!='tvbb.liga.nu': continue
-                      if nav_pattern.fullmatch(label):
+                      safe_label=bool(nav_pattern.fullmatch(label) or re.fullmatch(r'(?:Zum |In den |Zum internen )?(?:Vereinsbereich|Vereinsportal|Vereinsadministration|Vereinsadministration öffnen|Persönlichen Bereich|Persönlicher Bereich|Turnierbereich|Turnierverwaltung|Turniere|Weiter|Weiter zum Vereinsportal|Weiter zum internen Bereich|Interner Bereich|Zugang zum Vereinsbereich|Neuenhagener TC 93(?: e\. ?V\.)?|Neuenhagener Tennisclub 93(?: e\. ?V\.)?)',label,re.I))
+                      if safe_label:
                           anchors.append((label,link))
                       # Report only a classification for links whose text is a private club/account name.
                       if re.search(r'verein|club|tournament|turnier|member|person|login',urlparse(link).path,re.I):
