@@ -123,7 +123,7 @@ jobs:
               day=re.compile(r'27\.\s*12\.(?:\s*(?:2026|26))?')
               counts=re.compile(r'^(?:Meldungen|Meldezahl|Teilnehmer(?:zahl)?|Gemeldet|Anmeldungen|Anzahl Meldungen|Meldungen gesamt|Meldungen / Zulassungen|Meld\.|Meldung|Teams)$',re.I)
               comp=re.compile(r'^(?:Damen|Herren|Mixed|Jungen|Mädchen)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel|Mixed))?(?:\s+\([^)]{1,16}\))?$',re.I)
-              while queue and len(seen)<=14:
+              while queue and len(seen)<=20:
                   page,d,depth=queue.popleft()
                   anchors=[]
                   for a in d.select('a[href]'):
@@ -132,9 +132,14 @@ jobs:
                       if not label: label=alt or ' '.join(x.get('alt','') for x in a.select('img[alt]'))
                       link=urljoin(page.url,a['href'])
                       if not safe(link) or urlparse(link).hostname!='tvbb.liga.nu': continue
-                      safe_label=bool(nav_pattern.fullmatch(label) or re.fullmatch(r'(?:Zum |In den |Zum internen )?(?:Vereinsbereich|Vereinsportal|Vereinsadministration|Vereinsadministration öffnen|Persönlichen Bereich|Persönlicher Bereich|Turnierbereich|Turnierverwaltung|Turniere|Weiter|Weiter zum Vereinsportal|Weiter zum internen Bereich|Interner Bereich|Zugang zum Vereinsbereich|Neuenhagener TC 93(?: e\. ?V\.)?|Neuenhagener Tennisclub 93(?: e\. ?V\.)?)',label,re.I))
-                      if safe_label:
-                          anchors.append((label,link))
+                      # A personal-area link may also contain an account name; do not print it.
+                      alias=None
+                      if re.search(r'persönlicher\s+bereich|persönlichen\s+bereich',label,re.I): alias='Persönlicher Bereich'
+                      elif re.search(r'\bbad\s+saarow\b',label,re.I) and not re.search(r'^\s*SUNBALL.*Winter',label,re.I): alias='Vereinszugang Bad Saarow'
+                      elif re.fullmatch(r'(?:Meine\s+)?Turniere(?:\s*\(\d+\))?|Turnier(?:verwaltung|organisation|administration|übersicht|liste|bereich)|Turniere verwalten',label,re.I): alias='Turniere'
+                      elif nav_pattern.fullmatch(label): alias=label
+                      if alias and not re.search(r'Abmelden|Logout|löschen|bearbeiten|kopieren|speichern|beantragen|anlegen|registrieren',label,re.I):
+                          anchors.append((alias,link))
                       # Report only a classification for links whose text is a private club/account name.
                       if re.search(r'verein|club|tournament|turnier|member|person|login',urlparse(link).path,re.I):
                           if not nav_pattern.fullmatch(label):
@@ -163,7 +168,7 @@ jobs:
                           label=' '.join(a.stripped_strings)
                           link=urljoin(page.url,a['href'])
                           if (target.search(label) or re.fullmatch(r'(?:Turnierdetails|Turnier öffnen|Meldungen|Meldeliste|Teilnehmer|Teilnehmerliste)',label,re.I)) and safe(link) and urlparse(link).hostname=='tvbb.liga.nu':
-                              if link not in seen and len(seen)<14:
+                              if link not in seen and len(seen)<20:
                                   seen.add(link);p=request('GET',link);queue.append((p,parse(p),depth+1))
                   # Read explicitly labeled competition/entry totals only on the confirmed tournament detail.
                   if target.search(d.get_text(' ',strip=True)) and (day.search(d.get_text(' ',strip=True)) or '870385' in d.get_text(' ',strip=True)):
@@ -182,9 +187,9 @@ jobs:
                                   if ix<len(cells) and re.fullmatch(r'\d{1,5}',cells[ix]):
                                       print('VERIFIED_COMPETITION',category,heads[ix],int(cells[ix]));count_found=True
                   if count_found: break
-                  if depth<3:
+                  if depth<5:
                       for label,link in sorted(anchors,key=lambda a:0 if 'turnier' in a[0].lower() else 1):
-                          if link not in seen and len(seen)<14:
+                          if link not in seen and len(seen)<20:
                               seen.add(link);p=request('GET',link);queue.append((p,parse(p),depth+1))
               print('TARGET_FOUND',found,'COUNT_FOUND',count_found)
               if not count_found: sys.exit(2)
