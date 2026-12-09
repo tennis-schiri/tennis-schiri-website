@@ -99,308 +99,109 @@ jobs:
               print('LOGOUT_PRESENT',bool(re.search(r'abmelden|ausloggen|logout',doc.get_text(' ',strip=True),re.I)))
               print('LOGIN_PRESENT',bool(re.search(r'bitte melden sie sich an|bitte loggen sie sich ein',doc.get_text(' ',strip=True),re.I)))
               if urlparse(r.url).hostname!='tvbb.liga.nu': print('TVBB_RETURN_NOT_CONFIRMED');sys.exit(2)
-              # Keep WebObjects session context: navigate sequentially, not through stale menu URLs.
-              def anchors(d,p,pattern):
-                  out=[]
-                  for a in d.select('a[href]'):
-                      label=' '.join(a.stripped_strings)
-                      if not label: label=str(a.get('title','') or a.get('aria-label',''))
-                      link=urljoin(p.url,a['href'])
-                      if pattern.search(label) and safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and not re.search(r'abmelden|löschen|bearbeiten|kopieren|speichern|beantragen|anlegen|registrieren',label,re.I):
-                          if link not in out: out.append(link)
-                  return out
-              def follow(pattern,stage):
-                  global r,doc
-                  links=anchors(doc,r,pattern)
-                  print('NAV_STAGE',stage,'LINK_COUNT',len(links))
-                  if len(links)!=1: return False
-                  r=request('GET',links[0]);doc=parse(r)
-                  print('NAV_OPENED',stage,'PAGE_LENGTH',len(r.text))
-                  return True
-              if not follow(re.compile(r'\bbad\s+saarow\b',re.I),'Bad Saarow'): sys.exit(2)
-              if not follow(re.compile(r'^(?:Meine\s+)?Turniere(?:\s*\(\d+\))?|^Turnierverwaltung$',re.I),'Turniere'): sys.exit(2)
-              target=re.compile(r'SUNBALL|Winter.{0,25}LK.{0,25}Cup',re.I)
-              day=re.compile(r'27\.\s*12\.')
-              count_labels=re.compile(r'^(?:Meldungen|Meldezahl|Teilnehmer(?:zahl)?|Gemeldet|Anmeldungen|Anzahl Meldungen|Meldungen gesamt|Meldungen / Zulassungen|Meld\.|Teams)$',re.I)
-              comp=re.compile(r'^(?:Damen|Herren|Mixed|Jungen|Mädchen)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel|Mixed))?(?:\s+\([^)]{1,16}\))?$',re.I)
-              def inspect():
-                  text=doc.get_text(' ',strip=True)
-                  print('OVERVIEW_SIGNALS','TURNIERE',bool(re.search(r'Turniere',text,re.I)),'SUNBALL',bool(target.search(text)),'DATE_27_12',bool(day.search(text)))
-                  print('TABLE_COUNT',len(doc.select('table')))
-                  for table in doc.select('table'):
-                      heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
-                      allowed=re.compile(r'^(?:Turnier(?:name)?|Termin|Zeitraum|Datum|Status|Meldungen|Meldezahl|Teilnehmer|Gemeldet|Anmeldungen|Konkurrenzen|Bewerbe|Einzel|Doppel|Mixed|Teams|Meldeschluss|Veranstalter|Verein|Anzahl|Antrag|Turnier-Nr\.?|Name|Spieljahr|Saison|Beginn|Ende|Aktion|Meldung|Zulassung)$',re.I)
-                      print('TABLE_SHAPE',len(table.select('tr')),'HEADERS',[(i,x.get_text(' ',strip=True)) for i,x in enumerate(heads) if allowed.fullmatch(x.get_text(' ',strip=True))])
-                  for select in doc.select('select'):
-                      opts=[(' '.join(o.stripped_strings),o.has_attr('selected')) for o in select.select('option')]
-                      year_opts=[(x,b) for x,b in opts if re.fullmatch(r'20\d{2}(?:\s*[/–-]\s*(?:20)?\d{2})?',x)]
-                      if year_opts: print('YEAR_OPTIONS',year_opts)
-                  matches=[]
-                  for row in doc.select('tr'):
-                      cells=row.find_all(['td','th'],recursive=False)
-                      if not cells or len(cells)>20: continue
-                      t=' '.join(c.get_text(' ',strip=True) for c in cells)
-                      if len(t)<1500 and target.search(t):
-                          print('SUNBALL_ROW','DATE_MATCH',bool(day.search(t)),'DATES',re.findall(r'\b\d{1,2}\.\d{1,2}\.(?:20\d{2}|\d{2})?',t)[:4])
-                          if day.search(t) or '870385' in t: matches.append(row)
-                  return matches
-              matches=inspect()
-              if not matches:
-                  # Only a plain link explicitly labeled as the relevant year; no edit or save forms.
-                  # Read visible year controls, not session identifiers or private names.
-                  for tag in doc.select('a[href],button,input[type=submit],input[type=button],option,select'):
-                      label=' '.join(tag.stripped_strings)
-                      if tag.name=='input': label=str(tag.get('value',''))
-                      title=str(tag.get('title',''))
-                      if re.search(r'\b202[567]\b',label+' '+title):
-                          print('YEAR_CONTROL',tag.name,'YEARS',re.findall(r'\b202[567]\b',label+' '+title),'TURNIERE',bool(re.search(r'Turnier',label+' '+title,re.I)),'LABEL',label if re.fullmatch(r'[\s0-9()/–\-:.,]*(?:Turniere|Saison|Spieljahr)?[\s0-9()/–\-:.,]*',label,re.I) else '(other)')
-                  candidates=[]
-                  for a in doc.select('a[href]'):
-                      label=' '.join(a.stripped_strings)
-                      title=str(a.get('title','') or a.get('aria-label',''))
-                      if not (re.fullmatch(r'(?:Turniere\s+|Saison\s+|Spieljahr\s+)?2026(?:\s*\(\d+\))?\s*[:»›]?',label,re.I) or re.fullmatch(r'Turniere\s+2026(?:\s*\(\d+\))?',title,re.I)): continue
-                      link=urljoin(r.url,a['href'])
-                      if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and link not in candidates: candidates.append(link)
-                  if not candidates:
-                      # The overview exposes exactly one year-only 2026 link; exclude dated tournament links and mutations.
-                      for a in doc.select('a[href]'):
-                          label=' '.join(a.stripped_strings)
-                          title=str(a.get('title','') or a.get('aria-label',''))
-                          combined=label+' '+title
-                          if set(re.findall(r'\b20\d{2}\b',combined))!={'2026'} or re.search(r'\d{1,2}\.\d{1,2}\.|löschen|bearbeiten|kopieren|speichern|beantragen|anlegen|registrieren',combined,re.I): continue
-                          link=urljoin(r.url,a['href'])
-                          if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and link not in candidates: candidates.append(link)
-                  print('YEAR_LINKS',len(candidates))
-                  if len(candidates)==1:
-                      r=request('GET',candidates[0]);doc=parse(r);print('NAV_OPENED Turniere 2026');matches=inspect()
-                  elif len(candidates)==0:
-                      for frm in doc.select('form'):
-                          selects=[]
-                          for sel in frm.select('select'):
-                              opts=[' '.join(o.stripped_strings) for o in sel.select('option')]
-                              years=[x for x in opts if re.fullmatch(r'(?:Turniere\s+|Saison\s+)?20\d{2}',x,re.I)]
-                              if years: selects.append(years)
-                          if selects: print('YEAR_FORM',frm.get('method','get'),'YEAR_OPTIONS',selects)
-              print('TARGET_ROWS',len(matches))
-              if len(matches)!=1: sys.exit(2)
-              row=matches[0]
-              table=row.find_parent('table')
-              heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
-              cells=row.find_all(['td','th'],recursive=False)
-              found=False
-              def nav_label(a):
+              # Personal-area navigation (read-only GET). No account identifiers, raw HTML,
+              # session URLs, player data or form values in diagnostics.
+              vocab=re.compile(r'\b(?:persönlicher|persönlichen|Bereich|Turniere?|Turnierverwaltung|Turnierorganisation|Turnierveranstalter|Turnierdurchführung|Turnieradministration|Turnierantrag|Turnieranträge|Turnierportal|Veranstalter|Veranstaltungen|Meldungen?|Meldeliste[n]?|Meldungsverwaltung|Teilnehmer(?:liste[n]?|verwaltung|zahl)?|Konkurrenzen?|Bewerbe?|Spieler(?:innen)?|Spielbetrieb|Verwaltung|Vereine?|Vereinsadministration|Vereinsbereich|Vereinsportal|Vereinsverwaltung|Rangliste|Ergebnisse|Melden|Bearbeiten|Anzeigen|Öffnen|Details|Antrag|Genehmigt|Freigegeben|Zugelassen|Status|Löschen|Abbrechen|Speichern|Übersicht|nuTurnier|nuTournament|Login|Abmelden|Home|2025|2026|2027|Bad Saarow)\b',re.I)
+              deny=re.compile(r'löschen|entfernen|kopieren|speichern|beantragen|anlegen|registrieren|absagen|freigeben|veröffentlichen|abmelden|stornieren|zurückziehen|importieren|senden',re.I)
+              def label(a):
                   return ' '.join(filter(None,[' '.join(a.stripped_strings),str(a.get('title','')),str(a.get('aria-label',''))]+[str(x.get('alt',''))+' '+str(x.get('title','')) for x in a.select('img')])).strip()
-              def internal(a):
-                  link=urljoin(r.url,a.get('href',''))
-                  return link if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and not a.get('href','').startswith(('#','javascript:')) else None
-              def forbidden(label):
-                  return bool(re.search(r'löschen|entfernen|kopieren|speichern|beantragen|anlegen|registrieren|absagen|freigeben|veröffentlichen|abmelden|stornieren|zurückziehen|importieren|senden',label,re.I))
-              def classify(label):
-                  return ' '.join(sorted(set(x.casefold() for x in re.findall(r'Turnier\w*|Meld\w*|Teilnehmer\w*|Bewerb\w*|Konkurrenz\w*|Bearbeiten|Öffnen|Details|Anzeigen|Übersicht|Verwalten|Edit|Status|Antrag|Zulassung\w*|Auslosung|Löschen|Kopieren|Speichern|SUNBALL|Winter|LK|Cup|870385',label,re.I))))
-              for ix,h in enumerate(heads):
-                  label=h.get_text(' ',strip=True)
-                  print('TARGET_HEADER',ix, label if re.fullmatch(r'[\w\s./()#:-]{0,40}',label) else '(other)')
-                  if ix<len(cells):
-                      val=cells[ix].get_text(' ',strip=True)
-                      if re.fullmatch(r'[\d\s/(),–.-]{1,45}',val): print('TARGET_NUMERIC_CELL',ix,val)
-                      if count_labels.fullmatch(label) and re.fullmatch(r'\d{1,5}',val): print('VERIFIED_TOTAL',label,int(val));found=True
-              candidates=[]
-              for ix,c in enumerate(cells):
-                  for a in c.select('a[href]'):
-                      label=nav_label(a)
-                      link=internal(a)
-                      print('TARGET_LINK',ix,'INTERNAL',bool(link),'CLASS',classify(label),'NUMERIC_LABEL',bool(re.fullmatch(r'\d+',label)))
-                      if not link or forbidden(label): continue
-                      score=0
-                      if re.search(r'Meld(?:ungen|eliste)|Teilnehmer(?:liste)?',label,re.I): score=5
-                      elif target.search(label) or '870385' in label: score=4
-                      elif re.search(r'Turnier.{0,30}(?:bearbeiten|öffnen|details|anzeigen|verwalten)|^(?:Bearbeiten|Details|Öffnen|Anzeigen|Verwalten)$',label,re.I): score=3
-                      elif ix==2: score=2
-                      elif re.fullmatch(r'\d+',label) and label=='870385': score=2
-                      if score: candidates.append((score,link))
-              if not found and candidates:
-                  best=max(x[0] for x in candidates); links=list(dict.fromkeys(x[1] for x in candidates if x[0]==best))
-                  print('DETAIL_CANDIDATES',len(links),'SCORE',best)
-                  if len(links)==1:
-                      r=request('GET',links[0]);doc=parse(r);print('TARGET_DETAIL_OPENED','LENGTH',len(r.text))
-                      def read_counts():
-                          results={}
-                          for table in doc.select('table'):
-                              heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
-                              labels=[h.get_text(' ',strip=True) for h in heads]
-                              print('DETAIL_TABLE',len(table.select('tr')),'HEADERS',[(i,x) for i,x in enumerate(labels) if re.fullmatch(r'(?:(?:Meld\w*|Teilnehmer\w*|Bewerb\w*|Konkurrenz\w*|Gemeldet|Anmeld\w*|Anzahl|Teams|Einzel|Doppel|Mixed|Zulassung\w*|Name|Nr\.?|Status|LK|Datum|Kategorie|Geschlecht|Altersklasse)(?:[ /-][\w.]+){0,3})',x,re.I)])
-                              indexes=[(ix,h) for ix,h in enumerate(labels) if count_labels.fullmatch(h) or re.fullmatch(r'(?:Anzahl\s+)?Meldungen(?:\s*\(.*?\))?|Meld\.|gem\.',h,re.I)]
-                              if not indexes: continue
-                              for row in table.select('tr'):
-                                  cells=[x.get_text(' ',strip=True) for x in row.find_all('td',recursive=False)]
-                                  category=next((x for x in cells if comp.fullmatch(x)),None)
-                                  if not category: continue
-                                  for ix,h in indexes:
-                                      if ix<len(cells) and re.fullmatch(r'\d{1,5}',cells[ix]): results[(category,h)]=int(cells[ix])
-                          for (category,h),v in results.items(): print('VERIFIED_COMPETITION',category,h,v)
-                          for line in doc.stripped_strings:
-                              if re.fullmatch(r'(?:Meldungen(?: gesamt)?|Anzahl Meldungen|Gemeldet|Teilnehmerzahl)\s*:\s*\d{1,5}',line,re.I):
-                                  print('EXPLICIT_AGGREGATE',line)
-                          return bool(results)
-                      found=read_counts()
-                      # Konkurrenzen is the explicitly confirmed navigation tab. Use its visible text,
-                      # not the concatenated title/ARIA label which can differ from the menu.
-                      def competition_links():
-                          result=[]
-                          for a in doc.select('a[href]'):
-                              labels=[' '.join(a.stripped_strings),str(a.get('title','')).strip(),str(a.get('aria-label','')).strip()]
-                              if not any(re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',x,re.I) for x in labels): continue
-                              href=a.get('href','')
-                              onclick=a.get('onclick','')
-                              print('COMP_TAB_KIND','fragment' if href.startswith('#') else 'javascript' if href.lower().startswith('javascript:') else 'url','ONCLICK',bool(onclick),'HTTP_HOST',urlparse(urljoin(r.url,href)).hostname)
-                              result.append(a)
-                          return result
-                      tabs=competition_links()
-                      print('COMP_TAB_MATCHES',len(tabs))
-                      if not found and len(tabs)==1:
-                          a=tabs[0]
-                          href=a.get('href','')
-                          onclick=a.get('onclick','')
-                          link=None
-                          if not href.startswith(('#','javascript:')):
-                              u=urljoin(r.url,href)
-                              if safe(u) and urlparse(u).hostname=='tvbb.liga.nu': link=u
-                          if not link:
-                              # Allow only explicit navigation to a URL from a JavaScript location assignment.
-                              # Never execute arbitrary JavaScript or submit a tournament edit form.
-                              js=onclick+' '+(href if href.startswith('javascript:') else '')
-                              urls=re.findall(r"""(?:window\.)?(?:location(?:\.href)?\s*=\s*|location\.(?:assign|replace)\(\s*)['"]([^'"]+)['"]""",js)
-                              candidates=[]
-                              for value in urls:
-                                  u=urljoin(r.url,value)
-                                  if safe(u) and urlparse(u).hostname=='tvbb.liga.nu' and u not in candidates: candidates.append(u)
-                              print('COMP_JS_NAV_CANDIDATES',len(candidates))
-                              if len(candidates)==1: link=candidates[0]
-                          if link:
-                              r=request('GET',link);doc=parse(r);print('COMPETITIONS_OPENED','LENGTH',len(r.text))
-                          elif href.startswith('#') and len(href)>1:
-                              section=doc.find(id=href[1:])
-                              print('COMP_LOCAL_PANEL',bool(section))
-                              if section: doc=BeautifulSoup(str(section),'html.parser')
-                          else:
-                              print('COMP_BROWSER_NAV')
-                              from selenium import webdriver
-                              from selenium.webdriver.common.by import By
-                              from selenium.webdriver.chrome.options import Options
-                              from selenium.webdriver.support.ui import WebDriverWait
-                              import time
-                              opts=Options()
-                              for opt in ('--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1080','--lang=de-DE'): opts.add_argument(opt)
-                              b=webdriver.Chrome(options=opts)
-                              try:
-                                  b.set_page_load_timeout(30)
-                                  b.get('https://tvbb.liga.nu/')
-                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
-                                  b.delete_all_cookies()
-                                  for c in s.cookies:
-                                      if c.domain.lstrip('.') not in ('tvbb.liga.nu','liga.nu'): continue
-                                      cookie={'name':c.name,'value':c.value,'path':c.path or '/','secure':bool(c.secure)}
-                                      if c.domain: cookie['domain']=c.domain
-                                      if c.expires and c.expires>time.time(): cookie['expiry']=int(c.expires)
-                                      b.add_cookie(cookie)
-                                  b.get(r.url)
-                                  WebDriverWait(b,15).until(lambda d: d.execute_script('return document.readyState')=='complete')
-                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
-                                  if not target.search(b.find_element(By.TAG_NAME,'body').text):
-                                      print('BROWSER_DETAIL_NOT_CONFIRMED');sys.exit(2)
-                                  links=[e for e in b.find_elements(By.CSS_SELECTOR,'a') if e.is_displayed() and re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',e.text.strip(),re.I)]
-                                  print('BROWSER_COMP_TAB_MATCHES',len(links))
-                                  if len(links)!=1: sys.exit(2)
-                                  tab=links[0]
-                                  print('TAB_ATTRIBUTES',b.execute_script('return Array.from(arguments[0].attributes).map(a=>a.name)',tab))
-                                  before=b.find_element(By.TAG_NAME,'body').text
-                                  tab.click()
-                                  for _ in range(10):
-                                      time.sleep(1)
-                                      if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
-                                      if b.find_element(By.TAG_NAME,'body').text!=before: break
-                                  print('BROWSER_COMP_OPENED','TEXT_CHANGED',b.find_element(By.TAG_NAME,'body').text!=before)
-                                  time.sleep(2)
-                                  # Restrict output to known tennis and registration vocabulary, never player names,
-                                  # account identifiers, raw HTML, session addresses or personal data.
-                                  vocab=re.compile(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Junioren|Juniorinnen|Einzel|Doppel|Konkurrenzen?|Bewerb(?:e)?|Wettbewerb(?:e)?|Meld(?:ungen?|eliste[n]?|ezahl|eschluss|estatus)|gemeldet|Teilnehmer(?:zahl|liste[n]?)?|Anmeldungen?|Anzahl|Teams?|gesamt|Zulassungen?|zugelassen|Warteliste|Wartende|Spieler(?:innen)?|Spielerzahl|Teilnehmerfeld|Hauptfeld|Nebenrunde|Qualifikation|Maximal|Maximum|Min(?:imum)?|Max|Kapazität|LK|Leistungsklasse|Altersklasse|Geschlecht|Kategorie|Status|Name|Nr|offen|geschlossen|aktiv|inaktiv|Feldgröße|Bewerbe|keine|davon|zurückgezogen|zurück|Übersicht|Speichern|Turniere|Bearbeiten|Anzeigen|Neu|Löschen|Abbrechen)\b',re.I)
-                                  category=re.compile(r'\b(?:Damen|Herren|Mixed|Jungen|Mädchen|Junioren|Juniorinnen|Einzel|Doppel)\b',re.I)
-                                  entry=re.compile(r'\b(?:Meldungen?|gemeldet|Meldezahl|Teilnehmerzahl|Anmeldungen?|Anzahl|Teams?)\b',re.I)
-                                  numeric=re.compile(r'(?<!\d)\d{1,4}(?!\d)')
-                                  def filtered(t,values=False):
-                                      t=' '.join(t.split())
-                                      matches=vocab.findall(t)
-                                      if not matches: return None
-                                      # Numeric values are emitted only for explicit aggregate/category labels
-                                      # or structurally associated competition table cells.
-                                      safe=' '.join(matches)
-                                      if values and (entry.search(t) or category.search(t)):
-                                          if len(t)<160 and not re.search(r'@|https?://|\b\d{5,}\b',t):
-                                              safe+=' | numbers='+','.join(numeric.findall(t))
-                                      return safe
-                                  def inspect_browser(stage):
-                                      global doc
-                                      visible_text=b.find_element(By.TAG_NAME,'body').text
-                                      print('BROWSER_STAGE',stage,'BODY_LENGTH',len(visible_text),'TABLES',len(b.find_elements(By.CSS_SELECTOR,'table')),'FRAMES',len(b.find_elements(By.CSS_SELECTOR,'iframe,frame')))
-                                      for i,line in enumerate(visible_text.splitlines()):
-                                          val=filtered(line,True)
-                                          if val: print('VISIBLE_LABEL',i,val)
-                                      for table in b.find_elements(By.CSS_SELECTOR,'table,[role=table],[role=grid]'):
-                                          if not table.is_displayed(): continue
-                                          rows=table.find_elements(By.CSS_SELECTOR,'tr,[role=row]')
-                                          print('VISIBLE_TABLE_ROWS',len(rows))
-                                          for row in rows:
-                                              if not row.is_displayed(): continue
-                                              cells=row.find_elements(By.XPATH,'./th|./td|./*[@role="cell"]|./*[@role="columnheader"]|./*[@role="gridcell"]')
-                                              texts=[' '.join(c.text.split()) for c in cells]
-                                              # Include selected options/input values only when they are competition terms
-                                              # or numeric values on a confirmed competition row.
-                                              vals=[]
-                                              for c in cells:
-                                                  v=[]
-                                                  for x in c.find_elements(By.CSS_SELECTOR,'input:not([type=hidden]),select'):
-                                                      if not x.is_displayed(): continue
-                                                      value=x.get_attribute('value') or ''
-                                                      if x.tag_name=='select':
-                                                          value=' '.join(y.text for y in x.find_elements(By.CSS_SELECTOR,'option:checked'))
-                                                      if category.search(value) or re.fullmatch(r'\d{1,4}',value): v.append(value)
-                                                  vals.append(' '.join(v))
-                                              rowcat=any(category.search(t) for t in texts+vals)
-                                              if rowcat or any(entry.search(t) for t in texts) or any(c.tag_name=='th' for c in cells):
-                                                  print('VISIBLE_TABLE_ROW',[(ix,filtered(t,True) or ('NUM '+t if rowcat and re.fullmatch(r'[\d /.,()-]{1,20}',t) else ''),filtered(v,True) or ('NUM '+v if rowcat and re.fullmatch(r'[\d /.,()-]{1,20}',v) else '')) for ix,(t,v) in enumerate(zip(texts,vals))])
-                                      for x in b.find_elements(By.CSS_SELECTOR,'a,button,[role=tab],input[type=button],input[type=submit]'):
-                                          if not x.is_displayed(): continue
-                                          t=x.text or x.get_attribute('aria-label') or x.get_attribute('title') or x.get_attribute('value') or ''
-                                          val=filtered(t)
-                                          if val and re.search(r'Meld|Teilnehmer|Konkurrenz|Bewerb|Spieler',val,re.I): print('VISIBLE_CONTROL',x.tag_name,val)
-                                      doc=BeautifulSoup(b.page_source,'html.parser')
-                                  inspect_browser('Konkurrenzen')
-                                  frames=b.find_elements(By.CSS_SELECTOR,'iframe,frame')
-                                  for frame in frames:
-                                      if not frame.is_displayed(): continue
-                                      src=frame.get_attribute('src') or ''
-                                      if urlparse(src).hostname!='tvbb.liga.nu': continue
-                                      b.switch_to.frame(frame)
-                                      try: inspect_browser('Konkurrenzen iframe')
-                                      finally: b.switch_to.default_content()
-                              finally:
-                                  b.quit()
-                          # Inspect only competition descriptions, numeric fields and table labels.
-                          found=read_counts()
-                          for table in doc.select('table'):
-                              print('COMP_TABLE_ROWS',len(table.select('tr')))
-                              for tr in table.select('tr'):
-                                  cells=[c.get_text(' ',strip=True) for c in tr.find_all(['td','th'],recursive=False)]
-                                  if not cells: continue
-                                  if all(re.fullmatch(r'[\d\s.,/()%–-]{0,40}|(?:Damen|Herren|Mixed|Jungen|Mädchen)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel|Mixed))?|(?:Meld\w*|Teilnehmer\w*|Konkurrenz\w*|Bewerb\w*|Gemeldet|Anzahl|Teams|Zulassung\w*|Einzel|Doppel|LK|Status|Name|Nr\.?|Kategorie|Altersklasse)(?:[ /-][\w.]+){0,2}',v,re.I) for v in cells):
-                                      print('COMP_SAFE_ROW',cells)
-                          for line in doc.stripped_strings:
-                              if re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?\s*[:(]\s*\d+\s*\)?',line,re.I):
-                                  print('COMP_SAFE_COUNT_LABEL',line)
-                      elif len(tabs)!=1:
-                          print('COMP_TAB_NOT_UNIQUE')
-              print('COUNT_FOUND',found)
-              if not found: sys.exit(2)
+              def desc(t):
+                  return ' '.join(vocab.findall(t))
+              def links():
+                  result=[]
+                  for a in doc.select('a[href]'):
+                      l=label(a)
+                      href=a.get('href','')
+                      u=urljoin(r.url,href)
+                      if not safe(u) or urlparse(u).hostname!='tvbb.liga.nu' or href.startswith(('#','javascript:')) or deny.search(l): continue
+                      result.append((l,u,a))
+                  return result
+              def go(u,stage):
+                  global r,doc
+                  r=request('GET',u);doc=parse(r)
+                  print('VIEW',stage,'LENGTH',len(r.text))
+              def choose(pattern,stage,required=False):
+                  choices=list(dict.fromkeys(u for l,u,_ in links() if pattern.search(l)))
+                  print('CHOOSE',stage,len(choices))
+                  if len(choices)==1: go(choices[0],stage);return True
+                  if required: sys.exit(2)
+                  return False
+              def report(stage):
+                  print('NAV_REPORT',stage)
+                  for l,u,a in links():
+                      d=desc(l)
+                      if d:
+                          print('MENU',d,'TARGET',str(a.get('target','')) in ('_blank','_self'),'YEAR',bool(re.search(r'\b2026\b',l)))
+                  for a in doc.select('a[href],button,input[type=button],input[type=submit]'):
+                      l=label(a) or str(a.get('value',''))
+                      d=desc(l)
+                      if d and re.search(r'Turnier|Meld|Teilnehmer|Konkurrenz|Veranstalt|Bewerb',d,re.I):
+                          print('CONTROL',a.name,d,'INTERNAL',urlparse(urljoin(r.url,a.get('href',''))).hostname=='tvbb.liga.nu','FRAGMENT',str(a.get('href','')).startswith('#'))
+              choose(re.compile(r'persönlich(?:er|en)\s+bereich',re.I),'Persönlicher Bereich',True)
+              report('Persönlicher Bereich')
+              # Prefer actual tournament administration links, not a tournament application form.
+              choose(re.compile(r'^(?:Meine Turniere|Turnierverwaltung|Turnierorganisation|Turnierveranstalter|Turnierdurchführung|Turnieradministration|Turnierportal|nuTurnier)$',re.I),'Persönliche Turnierverwaltung')
+              report('Persönliche Übersicht')
+              def target_rows():
+                  rows=[]
+                  for tr in doc.select('tr'):
+                      cells=tr.find_all(['td','th'],recursive=False)
+                      if not cells: continue
+                      t=' '.join(c.get_text(' ',strip=True) for c in cells)
+                      if len(t)<1500 and re.search(r'SUNBALL|Winter.{0,25}LK.{0,25}Cup',t,re.I) and re.search(r'27\.\s*12\.(?:2026|26)?',t):
+                          rows.append(tr)
+                  return rows
+              if not target_rows():
+                  if choose(re.compile(r'\bbad\s+saarow\b',re.I),'Bad Saarow'):
+                      report('Bad Saarow')
+                      choose(re.compile(r'^(?:Meine\s+)?Turniere(?:\s*\(\d+\))?|^Turnierverwaltung$',re.I),'Turniere')
+                      if not target_rows():
+                          choices=[]
+                          for l,u,_ in links():
+                              if set(re.findall(r'\b20\d{2}\b',l))=={'2026'} and not re.search(r'\d{1,2}\.\d{1,2}\.',l):
+                                  choices.append(u)
+                          choices=list(dict.fromkeys(choices))
+                          print('YEAR_LINKS',len(choices))
+                          if len(choices)==1: go(choices[0],'Turniere 2026')
+              rows=target_rows()
+              print('TARGET_ROWS',len(rows))
+              if len(rows)==1:
+                  row=rows[0]
+                  for ix,c in enumerate(row.find_all(['td','th'],recursive=False)):
+                      print('TARGET_CELL',ix,desc(c.get_text(' ',strip=True)))
+                      for a in c.select('a[href],button,input'):
+                          l=label(a)
+                          print('ROW_CONTROL',ix,a.name,desc(l),'ATTRS',list(a.attrs.keys()),'HOST',urlparse(urljoin(r.url,a.get('href',''))).hostname,'TARGET_BLANK',a.get('target')=='_blank')
+                          for img in a.select('img'):
+                              src=urlparse(img.get('src','')).path
+                              # Public generic icon filename only, no dynamic URLs.
+                              icon=src.rsplit('/',1)[-1]
+                              print('ROW_ICON',desc(str(img.get('alt',''))+' '+str(img.get('title',''))),icon if re.fullmatch(r'[A-Za-z_-]{1,35}\.(?:png|gif|svg|jpg)',icon) else '(other)')
+                  # No application editing actions are clicked. Read an explicitly labeled entry/admin link only.
+                  actions=[]
+                  for a in row.select('a[href]'):
+                      l=label(a)
+                      u=urljoin(r.url,a['href'])
+                      if re.search(r'Meldeliste|Meldungsverwaltung|Teilnehmerverwaltung|Turnierorganisation|Turnierdurchführung|nuTurnier|Turnierverwaltung',l,re.I) and not deny.search(l) and safe(u) and urlparse(u).hostname=='tvbb.liga.nu':
+                          actions.append(u)
+                  actions=list(dict.fromkeys(actions))
+                  print('ENTRY_ADMIN_LINKS',len(actions))
+                  if len(actions)==1:
+                      go(actions[0],'Teilnehmerverwaltung')
+                      report('Teilnehmerverwaltung')
+                      found=[]
+                      for table in doc.select('table'):
+                          heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
+                          idx=[i for i,h in enumerate(heads) if re.fullmatch(r'Meldungen|Gemeldet|Teilnehmerzahl|Anmeldungen|Anzahl Meldungen',h.get_text(' ',strip=True),re.I)]
+                          for tr in table.select('tr'):
+                              cells=[x.get_text(' ',strip=True) for x in tr.find_all('td',recursive=False)]
+                              cat=next((x for x in cells if re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?',x,re.I)),None)
+                              for i in idx:
+                                  if cat and i<len(cells) and re.fullmatch(r'\d{1,5}',cells[i]):
+                                      found.append((cat,int(cells[i])))
+                      if found:
+                          print('VERIFIED_COUNTS',found);sys.exit(0)
+              print('NO_VERIFIED_COUNTS');sys.exit(2)
           except Exception as e:
               print('READ_TEST_ERROR',type(e).__name__);sys.exit(2)
           finally:
