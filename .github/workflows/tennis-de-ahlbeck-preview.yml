@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - run: python -m pip install --quiet requests beautifulsoup4
+      - run: python -m pip install --quiet requests beautifulsoup4 selenium==4.38.0
       - name: Turnierübersicht ausschließlich lesend abrufen
         env:
           NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
@@ -283,7 +283,47 @@ jobs:
                               print('COMP_LOCAL_PANEL',bool(section))
                               if section: doc=BeautifulSoup(str(section),'html.parser')
                           else:
-                              print('COMP_NAV_REQUIRES_BROWSER_OR_FORM')
+                              print('COMP_BROWSER_NAV')
+                              from selenium import webdriver
+                              from selenium.webdriver.common.by import By
+                              from selenium.webdriver.chrome.options import Options
+                              from selenium.webdriver.support.ui import WebDriverWait
+                              import time
+                              opts=Options()
+                              for opt in ('--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1080','--lang=de-DE'): opts.add_argument(opt)
+                              b=webdriver.Chrome(options=opts)
+                              try:
+                                  b.set_page_load_timeout(30)
+                                  b.get('https://tvbb.liga.nu/')
+                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
+                                  b.delete_all_cookies()
+                                  for c in s.cookies:
+                                      if c.domain.lstrip('.') not in ('tvbb.liga.nu','liga.nu'): continue
+                                      cookie={'name':c.name,'value':c.value,'path':c.path or '/','secure':bool(c.secure)}
+                                      if c.domain: cookie['domain']=c.domain
+                                      if c.expires and c.expires>time.time(): cookie['expiry']=int(c.expires)
+                                      b.add_cookie(cookie)
+                                  b.get(r.url)
+                                  WebDriverWait(b,15).until(lambda d: d.execute_script('return document.readyState')=='complete')
+                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
+                                  if not target.search(b.find_element(By.TAG_NAME,'body').text):
+                                      print('BROWSER_DETAIL_NOT_CONFIRMED');sys.exit(2)
+                                  links=[e for e in b.find_elements(By.CSS_SELECTOR,'a') if e.is_displayed() and re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',e.text.strip(),re.I)]
+                                  print('BROWSER_COMP_TAB_MATCHES',len(links))
+                                  if len(links)!=1: sys.exit(2)
+                                  links[0].click()
+                                  time.sleep(4)
+                                  if urlparse(b.current_url).hostname!='tvbb.liga.nu': raise ValueError('unexpected browser host')
+                                  print('BROWSER_COMP_OPENED')
+                                  doc=BeautifulSoup(b.page_source,'html.parser')
+                                  for line in b.find_element(By.TAG_NAME,'body').text.splitlines():
+                                      line=' '.join(line.split())
+                                      if re.fullmatch(r'(?:Meldungen(?: gesamt)?|Gemeldet|Teilnehmer(?:zahl)?|Anzahl Meldungen)\s*[:(]?\s*\d+\)?',line,re.I):
+                                          print('BROWSER_EXPLICIT_COUNT',line)
+                                      elif re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?(?:\s+[\d/()]+)+',line,re.I):
+                                          print('BROWSER_COMP_COUNT_LINE',line)
+                              finally:
+                                  b.quit()
                           # Inspect only competition descriptions, numeric fields and table labels.
                           found=read_counts()
                           for table in doc.select('table'):
