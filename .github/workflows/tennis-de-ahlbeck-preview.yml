@@ -243,6 +243,17 @@ jobs:
                                   print('EXPLICIT_AGGREGATE',line)
                           return bool(results)
                       found=read_counts()
+                      print('DETAIL_SIGNALS','SUNBALL',bool(target.search(doc.get_text(' ',strip=True))),'DATE',bool(day.search(doc.get_text(' ',strip=True))),'FORM_COUNT',len(doc.select('form')))
+                      for a in doc.select('a[href],button,input[type=submit],input[type=button]'):
+                          label=nav_label(a) or str(a.get('value',''))
+                          cls=classify(label)
+                          terms=re.findall(r'Spieler\w*|Veranstalter\w*|Durchführung|Organisation|Portal|Bearbeit\w*|Antrag\w*|Teilnahm\w*|Melde\w*|nuTurnier|nuTournament|Turnier\w*|Wettbewerb\w*|Bewerb\w*|Konkurrenz\w*|Teilnehmer\w*|Übersicht|Verwaltung|Ergebnis\w*',label,re.I)
+                          if cls or terms:
+                              print('DETAIL_CONTROL',a.name,cls,'TERMS',sorted(set(x.casefold() for x in terms)),'HOST',urlparse(urljoin(r.url,a.get('href',''))).hostname,'LINK',bool(a.get('href')))
+                      for h in doc.select('h1,h2,h3,h4'):
+                          label=' '.join(h.stripped_strings)
+                          if target.search(label): print('DETAIL_HEADING_TARGET')
+                          else: print('DETAIL_HEADING_CLASS',classify(label))
                       if not found:
                           tabs=[]
                           for a in doc.select('a[href]'):
@@ -250,7 +261,7 @@ jobs:
                               if not link or forbidden(label): continue
                               if re.search(r'Meld|Teilnehmer|Bewerb|Konkurrenz',label,re.I):
                                   print('DETAIL_NAV',classify(label))
-                              if re.fullmatch(r'(?:Meldungen|Meldeliste(?:n)?|Teilnehmer(?:liste)?|Konkurrenzen|Bewerbe)(?:\s*\(\d+\))?',label,re.I): tabs.append(link)
+                              if re.search(r'Meldeliste|Teilnehmerliste|Meldungen verwalten|Teilnehmerverwaltung|Meldungsverwaltung|Turnierdurchführung|Turnierorganisation|^Meldungen$|^Teilnehmer$|^Konkurrenzen$|^Bewerbe$',label,re.I): tabs.append(link)
                           tabs=list(dict.fromkeys(tabs));print('DETAIL_TAB_COUNT',len(tabs))
                           if len(tabs)==1:
                               r=request('GET',tabs[0]);doc=parse(r);print('ENTRY_TAB_OPENED');found=read_counts()
