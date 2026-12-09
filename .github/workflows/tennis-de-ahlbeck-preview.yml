@@ -243,28 +243,61 @@ jobs:
                                   print('EXPLICIT_AGGREGATE',line)
                           return bool(results)
                       found=read_counts()
-                      print('DETAIL_SIGNALS','SUNBALL',bool(target.search(doc.get_text(' ',strip=True))),'DATE',bool(day.search(doc.get_text(' ',strip=True))),'FORM_COUNT',len(doc.select('form')))
-                      for a in doc.select('a[href],button,input[type=submit],input[type=button]'):
-                          label=nav_label(a) or str(a.get('value',''))
-                          cls=classify(label)
-                          terms=re.findall(r'Spieler\w*|Veranstalter\w*|Durchführung|Organisation|Portal|Bearbeit\w*|Antrag\w*|Teilnahm\w*|Melde\w*|nuTurnier|nuTournament|Turnier\w*|Wettbewerb\w*|Bewerb\w*|Konkurrenz\w*|Teilnehmer\w*|Übersicht|Verwaltung|Ergebnis\w*',label,re.I)
-                          if cls or terms:
-                              print('DETAIL_CONTROL',a.name,cls,'TERMS',sorted(set(x.casefold() for x in terms)),'HOST',urlparse(urljoin(r.url,a.get('href',''))).hostname,'LINK',bool(a.get('href')))
-                      for h in doc.select('h1,h2,h3,h4'):
-                          label=' '.join(h.stripped_strings)
-                          if target.search(label): print('DETAIL_HEADING_TARGET')
-                          else: print('DETAIL_HEADING_CLASS',classify(label))
-                      if not found:
-                          tabs=[]
+                      # Konkurrenzen is the explicitly confirmed navigation tab. Use its visible text,
+                      # not the concatenated title/ARIA label which can differ from the menu.
+                      def competition_links():
+                          result=[]
                           for a in doc.select('a[href]'):
-                              label=nav_label(a);link=internal(a)
-                              if not link or forbidden(label): continue
-                              if re.search(r'Meld|Teilnehmer|Bewerb|Konkurrenz',label,re.I):
-                                  print('DETAIL_NAV',classify(label))
-                              if re.search(r'Meldeliste|Teilnehmerliste|Meldungen verwalten|Teilnehmerverwaltung|Meldungsverwaltung|Turnierdurchführung|Turnierorganisation|^Meldungen$|^Teilnehmer$|^Konkurrenzen$|^Bewerbe$',label,re.I): tabs.append(link)
-                          tabs=list(dict.fromkeys(tabs));print('DETAIL_TAB_COUNT',len(tabs))
-                          if len(tabs)==1:
-                              r=request('GET',tabs[0]);doc=parse(r);print('ENTRY_TAB_OPENED');found=read_counts()
+                              labels=[' '.join(a.stripped_strings),str(a.get('title','')).strip(),str(a.get('aria-label','')).strip()]
+                              if not any(re.fullmatch(r'Konkurrenzen(?:\s*\(\d+\))?',x,re.I) for x in labels): continue
+                              href=a.get('href','')
+                              onclick=a.get('onclick','')
+                              print('COMP_TAB_KIND','fragment' if href.startswith('#') else 'javascript' if href.lower().startswith('javascript:') else 'url','ONCLICK',bool(onclick),'HTTP_HOST',urlparse(urljoin(r.url,href)).hostname)
+                              result.append(a)
+                          return result
+                      tabs=competition_links()
+                      print('COMP_TAB_MATCHES',len(tabs))
+                      if not found and len(tabs)==1:
+                          a=tabs[0]
+                          href=a.get('href','')
+                          onclick=a.get('onclick','')
+                          link=None
+                          if not href.startswith(('#','javascript:')):
+                              u=urljoin(r.url,href)
+                              if safe(u) and urlparse(u).hostname=='tvbb.liga.nu': link=u
+                          if not link:
+                              # Allow only explicit navigation to a URL from a JavaScript location assignment.
+                              # Never execute arbitrary JavaScript or submit a tournament edit form.
+                              js=onclick+' '+(href if href.startswith('javascript:') else '')
+                              urls=re.findall(r"""(?:window\.)?(?:location(?:\.href)?\s*=\s*|location\.(?:assign|replace)\(\s*)['"]([^'"]+)['"]""",js)
+                              candidates=[]
+                              for value in urls:
+                                  u=urljoin(r.url,value)
+                                  if safe(u) and urlparse(u).hostname=='tvbb.liga.nu' and u not in candidates: candidates.append(u)
+                              print('COMP_JS_NAV_CANDIDATES',len(candidates))
+                              if len(candidates)==1: link=candidates[0]
+                          if link:
+                              r=request('GET',link);doc=parse(r);print('COMPETITIONS_OPENED','LENGTH',len(r.text))
+                          elif href.startswith('#') and len(href)>1:
+                              section=doc.find(id=href[1:])
+                              print('COMP_LOCAL_PANEL',bool(section))
+                              if section: doc=BeautifulSoup(str(section),'html.parser')
+                          else:
+                              print('COMP_NAV_REQUIRES_BROWSER_OR_FORM')
+                          # Inspect only competition descriptions, numeric fields and table labels.
+                          found=read_counts()
+                          for table in doc.select('table'):
+                              print('COMP_TABLE_ROWS',len(table.select('tr')))
+                              for tr in table.select('tr'):
+                                  cells=[c.get_text(' ',strip=True) for c in tr.find_all(['td','th'],recursive=False)]
+                                  if not cells: continue
+                                  if all(re.fullmatch(r'[\d\s.,/()%–-]{0,40}|(?:Damen|Herren|Mixed|Jungen|Mädchen)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel|Mixed))?|(?:Meld\w*|Teilnehmer\w*|Konkurrenz\w*|Bewerb\w*|Gemeldet|Anzahl|Teams|Zulassung\w*|Einzel|Doppel|LK|Status|Name|Nr\.?|Kategorie|Altersklasse)(?:[ /-][\w.]+){0,2}',v,re.I) for v in cells):
+                                      print('COMP_SAFE_ROW',cells)
+                          for line in doc.stripped_strings:
+                              if re.fullmatch(r'(?:Damen|Herren|Mixed)(?:\s+\d{1,2})?(?:\s+(?:Einzel|Doppel))?\s*[:(]\s*\d+\s*\)?',line,re.I):
+                                  print('COMP_SAFE_COUNT_LABEL',line)
+                      elif len(tabs)!=1:
+                          print('COMP_TAB_NOT_UNIQUE')
               print('COUNT_FOUND',found)
               if not found: sys.exit(2)
           except Exception as e:
