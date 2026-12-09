@@ -1,4 +1,4 @@
-name: tennis.de – Meldestand Bad Saarow (nur lesen)
+name: nuLiga TVBB – interne Turnierübersicht nur lesen
 on:
   push:
     branches:
@@ -10,101 +10,95 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - run: python -m pip install --quiet selenium==4.38.0
-      - name: Nur aggregierte Meldestände des Turniers 870385 lesen
+      - name: nuLiga-Zugang prüfen (keine Werte ausgeben)
+        id: credentials
         env:
           NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
-          TENNIS_DE_PASSWORD: ${{ secrets.TENNIS_DE_PASSWORD }}
+          NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -n "$NULIGA_USERNAME" ] && [ -n "$NULIGA_PASSWORD" ]; then
+            echo "NULIGA_CREDENTIALS_CONFIGURED true"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "NULIGA_CREDENTIALS_CONFIGURED false"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.credentials.outputs.ready == 'true'
+        run: python -m pip install --quiet selenium==4.38.0
+      - name: Persönliche Turnierverwaltung lesen
+        if: steps.credentials.outputs.ready == 'true'
+        env:
+          NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
+          NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
         shell: bash
         run: |
           python - <<'PY'
-          import sys,os,time,re
-          sys.path.insert(0,"scripts")
-          from tennis_de_ahlbeck_preview import login_form,check_host,visible
-          from urllib.parse import urlparse
+          import os,re,time,sys
+          from urllib.parse import urlparse,urljoin
           from selenium import webdriver
-          from selenium.webdriver.chrome.options import Options
           from selenium.webdriver.common.by import By
+          from selenium.webdriver.chrome.options import Options
           opts=Options()
           for a in ('--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1080','--lang=de-DE'): opts.add_argument(a)
-          url='https://www.tennis.de/spielen/spielbetrieb/turniersuche.html#detail/870385'
-          driver=webdriver.Chrome(options=opts)
-          def body(): return driver.execute_script("return document.body ? document.body.innerText : ''")
-          def check_detail():
-              return bool(re.search(r'SUNBALL.{0,60}Winter',body(),re.I))
+          d=webdriver.Chrome(options=opts)
+          def safe(url):
+              u=urlparse(url)
+              return u.scheme=='https' and u.hostname=='tvbb.liga.nu' and not u.username and not u.password
+          def check():
+              if not safe(d.current_url): raise RuntimeError('unexpected host')
+          def visible(es): return [e for e in es if e.is_displayed() and e.is_enabled()]
+          def body(): return d.find_element(By.TAG_NAME,'body').text
+          labels={'turniere','meine turniere','turnierverwaltung','turnierorganisation','turnieradministration','veranstaltungen','meine veranstaltungen'}
+          def nav():
+              return [e for e in visible(d.find_elements(By.CSS_SELECTOR,'a')) if ' '.join(e.text.split()).casefold() in labels and safe(urljoin(d.current_url,e.get_attribute('href') or ''))]
+          def report():
+              print('TOURNAMENT_OVERVIEW_LINKS',sorted(set(e.text.strip().casefold() for e in nav())))
+              matches=[]
+              for row in visible(d.find_elements(By.CSS_SELECTOR,'tr')):
+                  text=row.text
+                  if re.search(r'SUNBALL.{0,80}Winter.{0,40}LK',text,re.I) and re.search(r'27\.12\.(?:2026|26)',text):
+                      matches.append(row)
+              print('TARGET_ROWS',len(matches))
+              for row in matches:
+                  cells=row.find_elements(By.CSS_SELECTOR,'td,th')
+                  print('TARGET_NUMERIC_CELLS',[(i,c.text.strip()) for i,c in enumerate(cells) if re.fullmatch(r'\d{1,5}',c.text.strip())])
+                  try:
+                      table=row.find_element(By.XPATH,'ancestor::table[1]')
+                      allowed=re.compile(r'^(?:Nr\.?|Turnier(?:name)?|Termin|Zeitraum|Datum|Status|Meldungen|Meldezahl|Teilnehmer|Gemeldet|Anmeldungen|Konkurrenzen|Bewerbe|Einzel|Doppel|Mixed|Teams|Meldeschluss|Veranstalter|Verein|Anzahl|Antrag|Turnier-Nr\.?)$',re.I)
+                      print('KNOWN_HEADERS',[(i,' '.join(h.text.split())) for i,h in enumerate(table.find_elements(By.CSS_SELECTOR,'thead th') or table.find_elements(By.CSS_SELECTOR,'tr:first-child th')) if allowed.fullmatch(' '.join(h.text.split()))])
+                  except Exception: pass
+              return matches
           try:
-              driver.set_page_load_timeout(45)
-              driver.get(url);time.sleep(5)
-              check_host(driver)
-              for el in visible(driver.find_elements(By.CSS_SELECTOR,'button')):
-                  if el.text.strip().casefold() in ('alle ablehnen','alles ablehnen','nur notwendige cookies','auswahl bestätigen'):
-                      el.click();break
-              print('CREDENTIALS_CONFIGURED',bool(os.environ.get('NULIGA_USERNAME') and os.environ.get('TENNIS_DE_PASSWORD')))
-              if not check_detail():
-                  # Keep the original SSO return path; never navigate to the standalone account page.
-                  username=os.environ.get('NULIGA_USERNAME','')
-                  password=os.environ.get('TENNIS_DE_PASSWORD','')
-                  if not username or not password: print('CREDENTIALS_MISSING');sys.exit(2)
-                  match=login_form(driver)
-                  if not match:
-                      links=[e for e in visible(driver.find_elements(By.CSS_SELECTOR,'a,button')) if e.text.strip().casefold()=='login']
-                      if len(links)!=1: print('LOGIN_ENTRY_AMBIGUOUS',len(links));sys.exit(2)
-                      links[0].click();time.sleep(4)
-                      if len(driver.window_handles)>1: driver.switch_to.window(driver.window_handles[-1])
-                      check_host(driver)
-                      match=login_form(driver)
-                  host=urlparse(driver.current_url).hostname
-                  if not match and host in ('spieler.tennis.de','account.tennis.de'):
-                      pw=visible(driver.find_elements(By.CSS_SELECTOR,'input[type=password]'))
-                      fields=visible(driver.find_elements(By.CSS_SELECTOR,'input[type=email],input[type=text],input[autocomplete=username]'))
-                      unique={e.id:e for e in fields}
-                      buttons=[e for e in visible(driver.find_elements(By.CSS_SELECTOR,'button,input[type=submit]')) if (e.text or e.get_attribute('value') or e.get_attribute('aria-label') or '').strip().casefold() in ('login','einloggen','anmelden')]
-                      if len(pw)==len(unique)==len(buttons)==1: match=(buttons[0],next(iter(unique.values())),pw[0])
-                  if not match: print('LOGIN_FORM_NOT_CONFIRMED',host);sys.exit(2)
-                  submit,user,pwd=match
-                  check_host(driver)
-                  user.clear();user.send_keys(username);pwd.clear();pwd.send_keys(password);submit.click()
-                  for _ in range(10):
-                      time.sleep(2);check_host(driver)
-                      t=body().casefold()
-                      if re.search(r'ungültige anmeldedaten|passwort ist falsch|anmeldung fehlgeschlagen|invalid credentials|captcha|bestätigungscode|verification code',t):
-                          print('AUTHENTICATION_REQUIRES_ATTENTION');sys.exit(2)
-                      if check_detail(): break
-                      if not visible(driver.find_elements(By.CSS_SELECTOR,'input[type=password]')): break
-                  print('LOGIN_RETURN_HOST',urlparse(driver.current_url).hostname)
-                  if not check_detail():
-                      driver.get(url);time.sleep(5)
-              for _ in range(15):
-                  check_host(driver)
-                  if check_detail(): break
-                  time.sleep(2)
-              if not check_detail():
-                  print('DETAIL_NOT_CONFIRMED');sys.exit(2)
-              print('DETAIL_CONFIRMED')
-              # Only strictly matched aggregate fields and standard competition labels; no names or raw HTML.
-              def counts():
-                  for line in body().splitlines():
-                      line=' '.join(line.split())
-                      if re.fullmatch(r'(?:(?:Meldungen|Gemeldet|Teilnehmer|Teams|Anmeldungen)\s*[:(]?\s*\d+\)?|\d+\s*(?:Meldungen|Teilnehmer|Teams|Anmeldungen)|(?:Damen|Herren|Mixed)(?:\s+\d{2})?\s*(?:Einzel|Doppel)?(?:\s*\(\d+\))?)',line,re.I):
-                          print('AGGREGATE',line)
-                  for table in driver.find_elements(By.CSS_SELECTOR,'table'):
-                      if not table.is_displayed(): continue
-                      heads=[e.text.strip().casefold() for e in table.find_elements(By.CSS_SELECTOR,'thead th')]
-                      if any(re.fullmatch(r'(?:nr\.?|rang|pos\.?|name|spieler(?:in)?|spieler/in|teilnehmer|team|doppelpartner|lk|verein)',h) for h in heads):
-                          rows=[r for r in table.find_elements(By.CSS_SELECTOR,'tbody tr') if r.is_displayed() and r.find_elements(By.CSS_SELECTOR,'td')]
-                          print('VISIBLE_LIST_ROWS',len(rows))
-              counts()
-              for el in visible(driver.find_elements(By.CSS_SELECTOR,'button,a,[role=tab]')):
-                  if re.fullmatch(r'Meldeliste(?:n)?|Teilnehmerliste(?:n)?|Meldungen',el.text.strip(),re.I):
-                      el.click();time.sleep(4);check_host(driver);print('LIST_OPENED');counts();break
-              else: print('LIST_TAB_NOT_FOUND')
+              d.set_page_load_timeout(30)
+              d.get('https://tvbb.liga.nu/');time.sleep(2);check()
+              passwords=visible(d.find_elements(By.CSS_SELECTOR,'input[type=password]'))
+              print('LOGIN_PASSWORD_FIELDS',len(passwords))
+              if len(passwords)!=1: sys.exit(2)
+              pwd=passwords[0]
+              form=pwd.find_element(By.XPATH,'ancestor::form[1]')
+              if not safe(urljoin(d.current_url,form.get_attribute('action') or d.current_url)): sys.exit(2)
+              fields=visible(form.find_elements(By.CSS_SELECTOR,'input[type=text],input[type=email],input[autocomplete=username]'))
+              fields=list({e.id:e for e in fields}.values())
+              submits=visible(form.find_elements(By.CSS_SELECTOR,'input[type=submit],button[type=submit]'))
+              if len(fields)!=1 or len(submits)!=1: print('LOGIN_FORM_AMBIGUOUS',len(fields),len(submits));sys.exit(2)
+              check()
+              fields[0].send_keys(os.environ['NULIGA_USERNAME']);pwd.send_keys(os.environ['NULIGA_PASSWORD']);submits[0].click();time.sleep(5);check()
+              if re.search(r'ungültiger benutzername|passwort.*ungültig|captcha|bestätigungscode',body(),re.I) or visible(d.find_elements(By.CSS_SELECTOR,'input[type=password]')):
+                  print('LOGIN_NOT_CONFIRMED');sys.exit(2)
+              print('LOGIN_FORM_CLOSED')
+              matches=report()
+              if not matches:
+                  links=nav()
+                  preferred=[e for e in links if e.text.strip().casefold() in ('meine turniere','turniere','turnierverwaltung','turnieradministration','turnierorganisation')]
+                  if len(preferred)==1:
+                      preferred[0].click();time.sleep(3);check();print('TOURNAMENT_NAV_OPENED');matches=report()
+                  else: print('TOURNAMENT_NAV_UNCONFIRMED',len(preferred))
+              if not matches: print('TARGET_NOT_CONFIRMED');sys.exit(2)
           except Exception as e:
               print('READ_TEST_ERROR',type(e).__name__);sys.exit(2)
           finally:
-              driver.quit()
+              d.quit()
           PY
