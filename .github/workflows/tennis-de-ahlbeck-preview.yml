@@ -1,4 +1,4 @@
-name: nuLiga TVBB – interne Turnierübersicht nur lesen
+name: nuLiga TVBB – interne Turnierübersicht über Originalformular
 on:
   push:
     branches:
@@ -10,95 +10,88 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 4
+    timeout-minutes: 3
     steps:
-      - name: nuLiga-Zugang prüfen (keine Werte ausgeben)
-        id: credentials
-        env:
-          NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
-          NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
-        shell: bash
-        run: |
-          if [ -n "$NULIGA_USERNAME" ] && [ -n "$NULIGA_PASSWORD" ]; then
-            echo "NULIGA_CREDENTIALS_CONFIGURED true"
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "NULIGA_CREDENTIALS_CONFIGURED false"
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.credentials.outputs.ready == 'true'
-        run: python -m pip install --quiet selenium==4.38.0
-      - name: Persönliche Turnierverwaltung lesen
-        if: steps.credentials.outputs.ready == 'true'
+      - run: python -m pip install --quiet requests beautifulsoup4
+      - name: Turnierübersicht ausschließlich lesend abrufen
         env:
           NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
           NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
         shell: bash
         run: |
           python - <<'PY'
-          import os,re,time,sys
+          import os,re,sys
           from urllib.parse import urlparse,urljoin
-          from selenium import webdriver
-          from selenium.webdriver.common.by import By
-          from selenium.webdriver.chrome.options import Options
-          opts=Options()
-          for a in ('--headless=new','--no-sandbox','--disable-dev-shm-usage','--window-size=1440,1080','--lang=de-DE'): opts.add_argument(a)
-          d=webdriver.Chrome(options=opts)
-          def safe(url):
-              u=urlparse(url)
-              return u.scheme=='https' and u.hostname=='tvbb.liga.nu' and not u.username and not u.password
-          def check():
-              if not safe(d.current_url): raise RuntimeError('unexpected host')
-          def visible(es): return [e for e in es if e.is_displayed() and e.is_enabled()]
-          def body(): return d.find_element(By.TAG_NAME,'body').text
-          labels={'turniere','meine turniere','turnierverwaltung','turnierorganisation','turnieradministration','veranstaltungen','meine veranstaltungen'}
-          def nav():
-              return [e for e in visible(d.find_elements(By.CSS_SELECTOR,'a')) if ' '.join(e.text.split()).casefold() in labels and safe(urljoin(d.current_url,e.get_attribute('href') or ''))]
-          def report():
-              print('TOURNAMENT_OVERVIEW_LINKS',sorted(set(e.text.strip().casefold() for e in nav())))
-              matches=[]
-              for row in visible(d.find_elements(By.CSS_SELECTOR,'tr')):
-                  text=row.text
-                  if re.search(r'SUNBALL.{0,80}Winter.{0,40}LK',text,re.I) and re.search(r'27\.12\.(?:2026|26)',text):
-                      matches.append(row)
-              print('TARGET_ROWS',len(matches))
-              for row in matches:
-                  cells=row.find_elements(By.CSS_SELECTOR,'td,th')
-                  print('TARGET_NUMERIC_CELLS',[(i,c.text.strip()) for i,c in enumerate(cells) if re.fullmatch(r'\d{1,5}',c.text.strip())])
-                  try:
-                      table=row.find_element(By.XPATH,'ancestor::table[1]')
-                      allowed=re.compile(r'^(?:Nr\.?|Turnier(?:name)?|Termin|Zeitraum|Datum|Status|Meldungen|Meldezahl|Teilnehmer|Gemeldet|Anmeldungen|Konkurrenzen|Bewerbe|Einzel|Doppel|Mixed|Teams|Meldeschluss|Veranstalter|Verein|Anzahl|Antrag|Turnier-Nr\.?)$',re.I)
-                      print('KNOWN_HEADERS',[(i,' '.join(h.text.split())) for i,h in enumerate(table.find_elements(By.CSS_SELECTOR,'thead th') or table.find_elements(By.CSS_SELECTOR,'tr:first-child th')) if allowed.fullmatch(' '.join(h.text.split()))])
-                  except Exception: pass
-              return matches
+          import requests
+          from bs4 import BeautifulSoup
+          s=requests.Session()
+          s.headers['User-Agent']='Mozilla/5.0 (compatible; TennisSchiri-ReadOnly/1.0)'
+          def safe(u):
+              a=urlparse(u);return a.scheme=='https' and a.hostname=='tvbb.liga.nu' and not a.username and not a.password
+          def request(method,u,**kw):
+              for _ in range(8):
+                  if not safe(u): raise ValueError('unexpected host')
+                  r=s.request(method,u,allow_redirects=False,timeout=20,**kw)
+                  if r.status_code in (301,302,303,307,308):
+                      u=urljoin(r.url,r.headers['Location'])
+                      if method=='POST':
+                          if r.status_code in (307,308): raise ValueError('login POST redirect refused')
+                          method='GET';kw={}
+                      continue
+                  r.raise_for_status();return r
+              raise ValueError('redirect limit')
+          def parse(r): return BeautifulSoup(r.text,'html.parser')
+          def labels(doc):
+              result=[]
+              for a in doc.select('a[href]'):
+                  label=' '.join(a.stripped_strings)
+                  if label.casefold() in ('turniere','meine turniere','turnierverwaltung','turnieradministration','turnierorganisation','veranstaltungen','meine veranstaltungen'):
+                      href=urljoin(r.url,a['href'])
+                      if safe(href): result.append((label,href))
+              return result
           try:
-              d.set_page_load_timeout(30)
-              d.get('https://tvbb.liga.nu/');time.sleep(2);check()
-              passwords=visible(d.find_elements(By.CSS_SELECTOR,'input[type=password]'))
-              print('LOGIN_PASSWORD_FIELDS',len(passwords))
-              if len(passwords)!=1: sys.exit(2)
-              pwd=passwords[0]
-              form=pwd.find_element(By.XPATH,'ancestor::form[1]')
-              if not safe(urljoin(d.current_url,form.get_attribute('action') or d.current_url)): sys.exit(2)
-              fields=visible(form.find_elements(By.CSS_SELECTOR,'input[type=text],input[type=email],input[autocomplete=username]'))
-              fields=list({e.id:e for e in fields}.values())
-              submits=visible(form.find_elements(By.CSS_SELECTOR,'input[type=submit],button[type=submit]'))
-              if len(fields)!=1 or len(submits)!=1: print('LOGIN_FORM_AMBIGUOUS',len(fields),len(submits));sys.exit(2)
-              check()
-              fields[0].send_keys(os.environ['NULIGA_USERNAME']);pwd.send_keys(os.environ['NULIGA_PASSWORD']);submits[0].click();time.sleep(5);check()
-              if re.search(r'ungültiger benutzername|passwort.*ungültig|captcha|bestätigungscode',body(),re.I) or visible(d.find_elements(By.CSS_SELECTOR,'input[type=password]')):
+              if not os.environ.get('NULIGA_USERNAME') or not os.environ.get('NULIGA_PASSWORD'): print('NO_CREDENTIALS');sys.exit(2)
+              r=request('GET','https://tvbb.liga.nu/')
+              doc=parse(r)
+              forms=[f for f in doc.select('form') if f.select_one('input[type=password]')]
+              print('ROOT_HTTP',r.status_code,'LOGIN_FORMS',len(forms),'HTML_LENGTH',len(r.text))
+              if len(forms)!=1: print('FORM_NOT_FOUND');sys.exit(2)
+              form=forms[0]; action=urljoin(r.url,form.get('action') or r.url)
+              if not safe(action) or form.get('method','get').casefold()!='post': print('UNEXPECTED_LOGIN_ACTION');sys.exit(2)
+              pwd=form.select('input[type=password][name]')
+              usr=form.select('input[type=text][name],input[type=email][name],input[autocomplete=username][name]')
+              usr=list({e.get('name'):e for e in usr}.values())
+              if len(pwd)!=1 or len(usr)!=1: print('AMBIGUOUS_FORM',len(usr),len(pwd));sys.exit(2)
+              data={e['name']:e.get('value','') for e in form.select('input[type=hidden][name]')}
+              data[usr[0]['name']]=os.environ['NULIGA_USERNAME'];data[pwd[0]['name']]=os.environ['NULIGA_PASSWORD']
+              submit=form.select_one('input[type=submit][name],button[type=submit][name]')
+              if submit: data[submit['name']]=submit.get('value','')
+              r=request('POST',action,data=data);doc=parse(r)
+              if doc.select_one('input[type=password]') or re.search(r'ungültiger benutzername|passwort.*ungültig|captcha|bestätigungscode',doc.get_text(' ',strip=True),re.I):
                   print('LOGIN_NOT_CONFIRMED');sys.exit(2)
               print('LOGIN_FORM_CLOSED')
-              matches=report()
-              if not matches:
-                  links=nav()
-                  preferred=[e for e in links if e.text.strip().casefold() in ('meine turniere','turniere','turnierverwaltung','turnieradministration','turnierorganisation')]
-                  if len(preferred)==1:
-                      preferred[0].click();time.sleep(3);check();print('TOURNAMENT_NAV_OPENED');matches=report()
-                  else: print('TOURNAMENT_NAV_UNCONFIRMED',len(preferred))
-              if not matches: print('TARGET_NOT_CONFIRMED');sys.exit(2)
+              for i in range(2):
+                  rows=[]
+                  for tr in doc.select('tr'):
+                      t=' '.join(tr.stripped_strings)
+                      if re.search(r'SUNBALL.{0,80}Winter.{0,40}LK',t,re.I) and re.search(r'27\.12\.(?:2026|26)',t): rows.append(tr)
+                  print('TARGET_ROWS',len(rows))
+                  for tr in rows:
+                      print('TARGET_NUMERIC_CELLS',[(i,x.get_text(' ',strip=True)) for i,x in enumerate(tr.find_all(['td','th'],recursive=False)) if re.fullmatch(r'\d{1,5}',x.get_text(' ',strip=True))])
+                      table=tr.find_parent('table')
+                      if table:
+                          allow=re.compile(r'^(?:Nr\.?|Turnier(?:name)?|Termin|Zeitraum|Datum|Status|Meldungen|Meldezahl|Teilnehmer|Gemeldet|Anmeldungen|Konkurrenzen|Bewerbe|Einzel|Doppel|Mixed|Teams|Meldeschluss|Veranstalter|Verein|Anzahl|Antrag|Turnier-Nr\.?)$',re.I)
+                          for head in table.select('tr'):
+                              hs=head.find_all('th',recursive=False)
+                              if hs: print('KNOWN_HEADERS',[(i,h.get_text(' ',strip=True)) for i,h in enumerate(hs) if allow.fullmatch(h.get_text(' ',strip=True))]);break
+                  if rows: break
+                  links=labels(doc);print('NAV_LABELS',[a for a,_ in links])
+                  choices=[(a,b) for a,b in links if a.casefold() in ('meine turniere','turniere','turnierverwaltung','turnieradministration','turnierorganisation')]
+                  if len(choices)!=1: print('NAV_NOT_CONFIRMED');break
+                  r=request('GET',choices[0][1]);doc=parse(r);print('NAV_OPENED',choices[0][0])
+              if not rows: print('TARGET_NOT_CONFIRMED');sys.exit(2)
           except Exception as e:
               print('READ_TEST_ERROR',type(e).__name__);sys.exit(2)
           finally:
-              d.quit()
+              s.close()
           PY
