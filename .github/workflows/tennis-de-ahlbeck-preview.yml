@@ -147,7 +147,44 @@ jobs:
               matches=inspect()
               if not matches:
                   # Only a plain link explicitly labeled as the relevant year; no edit or save forms.
-                  if follow(re.compile(r'^(?:Saison\s+)?2026$'),'Saison 2026'): matches=inspect()
+                  if follow(re.compile(r'^(?:Turniere\s+|Saison\s+)?2026
+              print('TARGET_ROWS',len(matches))
+              if len(matches)!=1: sys.exit(2)
+              row=matches[0]
+              table=row.find_parent('table')
+              heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
+              cells=row.find_all(['td','th'],recursive=False)
+              found=False
+              for ix,h in enumerate(heads):
+                  label=h.get_text(' ',strip=True)
+                  if count_labels.fullmatch(label) and ix<len(cells):
+                      val=cells[ix].get_text(' ',strip=True)
+                      if re.fullmatch(r'\d{1,5}',val): print('VERIFIED_TOTAL',label,int(val));found=True
+              if not found:
+                  for a in row.select('a[href]'):
+                      label=' '.join(a.stripped_strings)
+                      if target.search(label) or re.fullmatch(r'(?:Turnierdetails|Turnier öffnen|Meldungen|Meldeliste|Teilnehmer|Teilnehmerliste)',label,re.I):
+                          link=urljoin(r.url,a['href'])
+                          if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and not re.search(r'löschen|bearbeiten|kopieren|speichern|beantragen|anlegen',label,re.I):
+                              r=request('GET',link);doc=parse(r);print('TARGET_DETAIL_OPENED');break
+                  for table in doc.select('table'):
+                      heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
+                      indexes=[(ix,h.get_text(' ',strip=True)) for ix,h in enumerate(heads) if count_labels.fullmatch(h.get_text(' ',strip=True))]
+                      if not indexes: continue
+                      for row in table.select('tr'):
+                          cells=[x.get_text(' ',strip=True) for x in row.find_all('td',recursive=False)]
+                          category=next((x for x in cells if comp.fullmatch(x)),None)
+                          if not category: continue
+                          for ix,h in indexes:
+                              if ix<len(cells) and re.fullmatch(r'\d{1,5}',cells[ix]): print('VERIFIED_COMPETITION',category,h,int(cells[ix]));found=True
+              print('COUNT_FOUND',found)
+              if not found: sys.exit(2)
+          except Exception as e:
+              print('READ_TEST_ERROR',type(e).__name__);sys.exit(2)
+          finally:
+              s.close()
+          PY
+),'Turniere 2026'): matches=inspect()
               print('TARGET_ROWS',len(matches))
               if len(matches)!=1: sys.exit(2)
               row=matches[0]
