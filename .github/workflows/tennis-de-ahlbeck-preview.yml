@@ -188,28 +188,72 @@ jobs:
               heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
               cells=row.find_all(['td','th'],recursive=False)
               found=False
+              def nav_label(a):
+                  return ' '.join(filter(None,[' '.join(a.stripped_strings),str(a.get('title','')),str(a.get('aria-label',''))]+[str(x.get('alt',''))+' '+str(x.get('title','')) for x in a.select('img')])).strip()
+              def internal(a):
+                  link=urljoin(r.url,a.get('href',''))
+                  return link if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and not a.get('href','').startswith(('#','javascript:')) else None
+              def forbidden(label):
+                  return bool(re.search(r'löschen|entfernen|kopieren|speichern|beantragen|anlegen|registrieren|absagen|freigeben|veröffentlichen|abmelden|stornieren|zurückziehen|importieren|senden',label,re.I))
+              def classify(label):
+                  return ' '.join(sorted(set(x.casefold() for x in re.findall(r'Turnier\w*|Meld\w*|Teilnehmer\w*|Bewerb\w*|Konkurrenz\w*|Bearbeiten|Öffnen|Details|Anzeigen|Übersicht|Verwalten|Edit|Status|Antrag|Zulassung\w*|Auslosung|Löschen|Kopieren|Speichern|SUNBALL|Winter|LK|Cup|870385',label,re.I))))
               for ix,h in enumerate(heads):
                   label=h.get_text(' ',strip=True)
-                  if count_labels.fullmatch(label) and ix<len(cells):
+                  print('TARGET_HEADER',ix, label if re.fullmatch(r'[\w\s./()#:-]{0,40}',label) else '(other)')
+                  if ix<len(cells):
                       val=cells[ix].get_text(' ',strip=True)
-                      if re.fullmatch(r'\d{1,5}',val): print('VERIFIED_TOTAL',label,int(val));found=True
-              if not found:
-                  for a in row.select('a[href]'):
-                      label=' '.join(a.stripped_strings)
-                      if target.search(label) or re.fullmatch(r'(?:Turnierdetails|Turnier öffnen|Meldungen|Meldeliste|Teilnehmer|Teilnehmerliste)',label,re.I):
-                          link=urljoin(r.url,a['href'])
-                          if safe(link) and urlparse(link).hostname=='tvbb.liga.nu' and not re.search(r'löschen|bearbeiten|kopieren|speichern|beantragen|anlegen',label,re.I):
-                              r=request('GET',link);doc=parse(r);print('TARGET_DETAIL_OPENED');break
-                  for table in doc.select('table'):
-                      heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
-                      indexes=[(ix,h.get_text(' ',strip=True)) for ix,h in enumerate(heads) if count_labels.fullmatch(h.get_text(' ',strip=True))]
-                      if not indexes: continue
-                      for row in table.select('tr'):
-                          cells=[x.get_text(' ',strip=True) for x in row.find_all('td',recursive=False)]
-                          category=next((x for x in cells if comp.fullmatch(x)),None)
-                          if not category: continue
-                          for ix,h in indexes:
-                              if ix<len(cells) and re.fullmatch(r'\d{1,5}',cells[ix]): print('VERIFIED_COMPETITION',category,h,int(cells[ix]));found=True
+                      if re.fullmatch(r'[\d\s/(),–.-]{1,45}',val): print('TARGET_NUMERIC_CELL',ix,val)
+                      if count_labels.fullmatch(label) and re.fullmatch(r'\d{1,5}',val): print('VERIFIED_TOTAL',label,int(val));found=True
+              candidates=[]
+              for ix,c in enumerate(cells):
+                  for a in c.select('a[href]'):
+                      label=nav_label(a)
+                      link=internal(a)
+                      print('TARGET_LINK',ix,'INTERNAL',bool(link),'CLASS',classify(label),'NUMERIC_LABEL',bool(re.fullmatch(r'\d+',label)))
+                      if not link or forbidden(label): continue
+                      score=0
+                      if re.search(r'Meld(?:ungen|eliste)|Teilnehmer(?:liste)?',label,re.I): score=5
+                      elif target.search(label) or '870385' in label: score=4
+                      elif re.search(r'Turnier.{0,30}(?:bearbeiten|öffnen|details|anzeigen|verwalten)|^(?:Bearbeiten|Details|Öffnen|Anzeigen|Verwalten)$',label,re.I): score=3
+                      elif ix==2: score=2
+                      elif re.fullmatch(r'\d+',label) and label=='870385': score=2
+                      if score: candidates.append((score,link))
+              if not found and candidates:
+                  best=max(x[0] for x in candidates); links=list(dict.fromkeys(x[1] for x in candidates if x[0]==best))
+                  print('DETAIL_CANDIDATES',len(links),'SCORE',best)
+                  if len(links)==1:
+                      r=request('GET',links[0]);doc=parse(r);print('TARGET_DETAIL_OPENED','LENGTH',len(r.text))
+                      def read_counts():
+                          results={}
+                          for table in doc.select('table'):
+                              heads=next((x.find_all('th',recursive=False) for x in table.select('tr') if x.find_all('th',recursive=False)),[])
+                              labels=[h.get_text(' ',strip=True) for h in heads]
+                              print('DETAIL_TABLE',len(table.select('tr')),'HEADERS',[(i,x) for i,x in enumerate(labels) if re.fullmatch(r'(?:(?:Meld\w*|Teilnehmer\w*|Bewerb\w*|Konkurrenz\w*|Gemeldet|Anmeld\w*|Anzahl|Teams|Einzel|Doppel|Mixed|Zulassung\w*|Name|Nr\.?|Status|LK|Datum|Kategorie|Geschlecht|Altersklasse)(?:[ /-][\w.]+){0,3})',x,re.I)])
+                              indexes=[(ix,h) for ix,h in enumerate(labels) if count_labels.fullmatch(h) or re.fullmatch(r'(?:Anzahl\s+)?Meldungen(?:\s*\(.*?\))?|Meld\.|gem\.',h,re.I)]
+                              if not indexes: continue
+                              for row in table.select('tr'):
+                                  cells=[x.get_text(' ',strip=True) for x in row.find_all('td',recursive=False)]
+                                  category=next((x for x in cells if comp.fullmatch(x)),None)
+                                  if not category: continue
+                                  for ix,h in indexes:
+                                      if ix<len(cells) and re.fullmatch(r'\d{1,5}',cells[ix]): results[(category,h)]=int(cells[ix])
+                          for (category,h),v in results.items(): print('VERIFIED_COMPETITION',category,h,v)
+                          for line in doc.stripped_strings:
+                              if re.fullmatch(r'(?:Meldungen(?: gesamt)?|Anzahl Meldungen|Gemeldet|Teilnehmerzahl)\s*:\s*\d{1,5}',line,re.I):
+                                  print('EXPLICIT_AGGREGATE',line)
+                          return bool(results)
+                      found=read_counts()
+                      if not found:
+                          tabs=[]
+                          for a in doc.select('a[href]'):
+                              label=nav_label(a);link=internal(a)
+                              if not link or forbidden(label): continue
+                              if re.search(r'Meld|Teilnehmer|Bewerb|Konkurrenz',label,re.I):
+                                  print('DETAIL_NAV',classify(label))
+                              if re.fullmatch(r'(?:Meldungen|Meldeliste(?:n)?|Teilnehmer(?:liste)?|Konkurrenzen|Bewerbe)(?:\s*\(\d+\))?',label,re.I): tabs.append(link)
+                          tabs=list(dict.fromkeys(tabs));print('DETAIL_TAB_COUNT',len(tabs))
+                          if len(tabs)==1:
+                              r=request('GET',tabs[0]);doc=parse(r);print('ENTRY_TAB_OPENED');found=read_counts()
               print('COUNT_FOUND',found)
               if not found: sys.exit(2)
           except Exception as e:
