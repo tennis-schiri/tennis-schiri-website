@@ -1,0 +1,186 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-09T09:17:24Z",
+  "events": {
+    "turnier-bad-saarow-2026-12-27": {
+      "source": "nuliga",
+      "date_start": "2026-12-27",
+      "status": "current",
+      "checked_at": "2026-12-09T09:17:24Z",
+      "attempted_at": "2026-12-09T09:17:24Z",
+      "competitions": [
+        {
+          "name": "Herren",
+          "type": "singles",
+          "count": 5,
+          "confirmed": 5,
+          "pending": 0
+        },
+        {
+          "name": "Damen",
+          "type": "singles",
+          "count": 2,
+          "confirmed": 2,
+          "pending": 0
+        },
+        {
+          "name": "Herren 30",
+          "type": "singles",
+          "count": 0,
+          "confirmed": 0,
+          "pending": 0
+        },
+        {
+          "name": "Damen 30",
+          "type": "singles",
+          "count": 0,
+          "confirmed": 0,
+          "pending": 0
+        },
+        {
+          "name": "U18 männlich",
+          "type": "singles",
+          "count": 0,
+          "confirmed": 0,
+          "pending": 0
+        },
+        {
+          "name": "U14 männlich",
+          "type": "singles",
+          "count": 8,
+          "confirmed": 8,
+          "pending": 0
+        },
+        {
+          "name": "U18 weiblich",
+          "type": "singles",
+          "count": 0,
+          "confirmed": 0,
+          "pending": 0
+        },
+        {
+          "name": "U14 weiblich",
+          "type": "singles",
+          "count": 1,
+          "confirmed": 1,
+          "pending": 0
+        },
+        {
+          "name": "Mixed Aktive",
+          "type": "teams",
+          "count": 8,
+          "confirmed": 6,
+          "pending": 2
+        }
+      ],
+      "singles": 16,
+      "teams": 8
+    },
+    "turnier-bad-saarow-2027-01-30": {
+      "source": "nuliga",
+      "date_start": "2027-01-30",
+      "status": "unavailable"
+    },
+    "turnier-bad-saarow-2027-02-06": {
+      "source": "nuliga",
+      "date_start": "2027-02-06",
+      "status": "unavailable"
+    },
+    "turnier-neuenhagen-mixed-2027": {
+      "source": "nuliga",
+      "date_start": "2027-03-27",
+      "status": "unavailable"
+    },
+    "turnier-neuenhagen-lk-2027-04-24": {
+      "source": "nuliga",
+      "date_start": "2027-04-24",
+      "status": "unavailable"
+    },
+    "turnier-neuenhagen-lk-2027-04-25": {
+      "source": "nuliga",
+      "date_start": "2027-04-25",
+      "status": "unavailable"
+    },
+    "turnier-neuenhagen-open-2027": {
+      "source": "nuliga",
+      "date_start": "2027-06-15",
+      "status": "unavailable"
+    },
+    "turnier-neuenhagen-senior-2027": {
+      "source": "nuliga",
+      "date_start": "2027-06-18",
+      "status": "unavailable"
+    },
+    "turnier-roha-open-2027": {
+      "source": "nuliga",
+      "date_start": "2027-06-24",
+      "status": "unavailable"
+    },
+    "turnier-ahlbeck-2027": {
+      "source": "nuliga",
+      "date_start": "2027-08-19",
+      "status": "unavailable"
+    },
+    "turnier-nk4-neuenhagen-2026-12-29": {
+      "source": "nk4",
+      "date_start": "2026-12-29",
+      "status": "current",
+      "checked_at": "2026-12-09T07:17:40Z",
+      "attempted_at": "2026-12-09T07:17:40Z",
+      "competitions": [
+        {
+          "name": "Mädchen U12",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Mädchen U14",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Mädchen U16",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Damen 40",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Jungen U12",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Jungen U14",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Jungen U16",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren 40",
+          "type": "singles",
+          "count": 1
+        }
+      ],
+      "singles": 3,
+      "teams": 0
+    }
+  }
+}

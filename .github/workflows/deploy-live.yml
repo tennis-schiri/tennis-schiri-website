@@ -73,6 +73,22 @@ jobs:
           : "${FTP_LIVE_PASSWORD:?GitHub Secret FTP_LIVE_PASSWORD fehlt}"
           echo "Separate Live-Zugangsdaten sind hinterlegt."
 
+      # The daily sync shares this concurrency group. Read the newest aggregate
+      # feed even if this deployment was queued before a successful sync.
+      - name: Aktuellen Meldestand aus main übernehmen
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          path: registration-data-latest
+          sparse-checkout: public/data/tournament-registrations.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Meldebestand für den Live-Upload bereitstellen
+        run: |
+          cp registration-data-latest/public/data/tournament-registrations.json public/data/tournament-registrations.json
+          python tests/tournament-registrations-test.py
+
       - name: Produktivdateien getrennt aus der Testversion erzeugen
         shell: bash
         run: |
@@ -200,6 +216,7 @@ jobs:
           php -l public/admin/weather-mail.php
           php -l public/admin/public-info.php
           php -l public/tournament-weather.php
+          node --check public/assets/nuliga-tournaments.js
           node --check public/assets/tournament-calendar.js
           python tests/tournament-pagination-test.py
           node --check public/assets/back-to-top.js

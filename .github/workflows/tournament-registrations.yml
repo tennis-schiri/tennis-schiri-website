@@ -1,0 +1,86 @@
+name: Turniermeldungen täglich abgleichen
+
+on:
+  schedule:
+    - cron: '15 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/tournament-registrations.yml'
+      - 'scripts/sync_tournament_registrations.py'
+      - 'scripts/test_tournament_registrations.py'
+      - 'scripts/nuliga-events.json'
+      - 'public/turniere/index.html'
+
+permissions:
+  contents: write
+
+# Serialize with ordinary live deployments: never overwrite the new feed with
+# the seed from an older checkout.
+concurrency:
+  group: tennis-schiri-live-deploy
+  cancel-in-progress: false
+
+jobs:
+  registrations:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Aktuellen Stand aus main abrufen
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Python vorbereiten
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Abhängigkeiten installieren
+        run: python -m pip install 'requests>=2.32,<3' 'beautifulsoup4>=4.12,<5' 'selenium>=4.30,<5'
+      - name: Zählweise und Fehlerbehandlung testen
+        run: python -m unittest discover -s scripts -p 'test_tournament_registrations.py' -v
+      - name: Alle künftigen Turniere lesen (nur aggregierte Meldezahlen)
+        env:
+          NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
+          NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
+        run: python scripts/sync_tournament_registrations.py
+      - name: Öffentlichen Datenbestand prüfen
+        run: python tests/tournament-registrations-test.py
+      - name: Nur die geprüften aggregierten Daten speichern
+        run: |
+          git config user.name "Tennis-Schiri Meldedienst"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/tournament-registrations.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update tournament registration aggregates"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Nur Meldedaten atomar live aktualisieren
+        env:
+          FTP_LIVE_HOST: ${{ secrets.FTP_LIVE_HOST }}
+          FTP_LIVE_USER: ${{ secrets.FTP_LIVE_USER }}
+          FTP_LIVE_PASSWORD: ${{ secrets.FTP_LIVE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          tmp=".tournament-registrations-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tmp"
+          curl --silent --show-error --fail --ssl-reqd --retry 2 --connect-timeout 20 --max-time 120 \
+            --user "$FTP_LIVE_USER:$FTP_LIVE_PASSWORD" --ftp-create-dirs \
+            --upload-file public/data/tournament-registrations.json \
+            --quote "-RNFR $tmp" --quote "-RNTO tournament-registrations.json" \
+            "ftp://$FTP_LIVE_HOST:21/data/$tmp"
+      - name: Veröffentlichte Zahlen verifizieren
+        run: |
+          curl --silent --show-error --fail --retry 3 --connect-timeout 15 --max-time 45 \
+            -H 'Cache-Control: no-cache' "https://tennis-schiri.de/data/tournament-registrations.json?run=$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --output /tmp/live-tournament-registrations.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = json.loads(Path("public/data/tournament-registrations.json").read_text())
+          actual = json.loads(Path("/tmp/live-tournament-registrations.json").read_text())
+          if actual != expected:
+              raise SystemExit("Live-Meldedaten stimmen nicht mit dem geprüften Stand überein")
+          print("Meldedaten live verifiziert:", len(actual["events"]), "Turniere")
+          PY

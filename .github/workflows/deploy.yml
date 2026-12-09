@@ -89,6 +89,7 @@ jobs:
             public/assets/tournament-calendar.js \
             public/assets/tournament-detail.js \
             public/data/nuliga-tournaments.json \
+            public/data/tournament-registrations.json \
             public/assets/instagram.js \
             public/assets/back-to-top.js \
             public/data/instagram.json \
@@ -108,6 +109,8 @@ jobs:
           python tests/projects-page-test.py
           python tests/news-editorial-test.py
           python tests/nk4-event-test.py
+          python tests/tournament-registrations-test.py
+          node --check public/assets/nuliga-tournaments.js
           php -l public/kontakt.php
           php -l public/kontakt-mail-lib.php
           php tests/contact-form-test.php
@@ -156,6 +159,7 @@ jobs:
             public/assets/tournament-calendar.js \
             public/assets/tournament-detail.js \
             public/data/nuliga-tournaments.json \
+            public/data/tournament-registrations.json \
             public/assets/instagram.js \
             public/assets/back-to-top.js \
             public/data/instagram.json \

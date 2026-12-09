@@ -15,8 +15,8 @@
 <link rel="stylesheet" href="../assets/tournament-detail.css?v=3">
 <script src="../assets/privacy-consent.js?v=1" defer></script>
 <script src="../assets/back-to-top.js?v=5" defer></script>
-<script src="../assets/nuliga-tournaments.js?v=2" defer></script>
-<script src="../assets/tournament-detail.js?v=8" defer></script>
+<script src="../assets/nuliga-tournaments.js?v=20261209-meldestand" defer></script>
+<script src="../assets/tournament-detail.js?v=20261209-meldestand" defer></script>
 </head>
 <body>
 <header class="site-head"><div class="container header-inner">
@@ -57,6 +57,11 @@
  <div class="tourney-detail-columns">
   <div class="tourney-detail-primary">
    <section class="tourney-detail-panel" aria-labelledby="event-facts-title"><h2 id="event-facts-title">Alles zum Termin</h2><dl id="event-facts" class="tourney-detail-facts"></dl><p class="tourney-detail-desc" id="event-description" hidden></p><div class="tourney-detail-cta" id="event-registration"></div></section>
+   <section class="tourney-detail-panel" id="event-registration-counts" aria-labelledby="event-registration-counts-title" hidden>
+     <div class="eyebrow kicker">AKTUELLER MELDESTAND</div><h2 id="event-registration-counts-title">Anmeldungen</h2>
+     <h3 data-registration-summary></h3><dl class="tourney-detail-facts" data-registration-competitions hidden></dl>
+     <p class="tourney-detail-desc" data-registration-note></p>
+   </section>
    <section class="tourney-detail-panel" aria-labelledby="event-location-title"><h2 id="event-location-title">Veranstaltungsort &amp; Anfahrt</h2><h3 id="event-venue"></h3><address id="event-address"></address><div class="tourney-detail-cta" id="event-directions"></div><div class="tourney-detail-map" id="event-map"><div class="tourney-map-gate" id="event-map-gate"><p>Die Karte wird erst geladen, wenn du sie öffnen möchtest. Dabei wird eine Verbindung zu Google Maps hergestellt.</p><button type="button" id="event-load-map" class="btn btn-dark">Karte anzeigen ↗</button></div></div></section>
   </div>
   <aside class="tourney-detail-side">

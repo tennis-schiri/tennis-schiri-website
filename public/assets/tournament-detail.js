@@ -221,6 +221,10 @@
    }
    const official=!workshop&&window.TSNuLiga?.get?await window.TSNuLiga.get(id):null;
    const expanded=renderCompetitions(official);
+   if(!workshop && window.TSNuLiga?.getRegistration){
+    const registrations=await window.TSNuLiga.getRegistration(id);
+    window.TSNuLiga.renderRegistration(id,registrations);
+   }
    const myDay=$('event-my-day');
    if(myDay)myDay.href='../mein-turniertag/?turnier='+encodeURIComponent(id);
    document.title=title+' | Termine | Tennis-Schiri';
