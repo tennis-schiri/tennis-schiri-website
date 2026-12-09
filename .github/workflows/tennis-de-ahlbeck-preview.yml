@@ -30,10 +30,12 @@ jobs:
               a=urlparse(u);return a.scheme=='https' and a.hostname=='tvbb.liga.nu' and not a.username and not a.password
           def request(method,u,**kw):
               for _ in range(8):
-                  if not safe(u): raise ValueError('unexpected host')
+                  if not safe(u):
+                      a=urlparse(u);print('REDIRECT_HOST',a.scheme,a.hostname);raise ValueError('unexpected host')
                   r=s.request(method,u,allow_redirects=False,timeout=20,**kw)
                   if r.status_code in (301,302,303,307,308):
                       u=urljoin(r.url,r.headers['Location'])
+                      a=urlparse(u);print('REDIRECT_STATUS_HOST',r.status_code,a.scheme,a.hostname)
                       if method=='POST':
                           if r.status_code in (307,308): raise ValueError('login POST redirect refused')
                           method='GET';kw={}
