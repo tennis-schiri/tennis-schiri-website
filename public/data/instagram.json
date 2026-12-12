@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-11T22:02:12Z",
+  "updated_at": "2026-12-12T20:49:04Z",
   "accounts": [
     {
       "key": "tennis-schiri",
@@ -37,25 +37,25 @@
       "profile_url": "https://www.instagram.com/tennilo.app/",
       "posts": [
         {
+          "id": "18218596771318554",
+          "caption": "🎾 TENNILO Founders – von Anfang an dabei! Vier Projekte. Eine Vision. ⌚ Score – Spielstand direkt am Handgelenk. 🏆 Tournament – digitale Turnierorganisation. 📋 Umpire – digitale Unterstützung für Schiedsrichter. 🖥️ ClubDisplay – das Vereinsleben auf einen Blick. In zwei Tagen ist es so weit: Am 14. Dezember um 10 Uhr startet unsere Crowdfunding-Kampagne auf Startnext. Mit neun Founders-Paketen für Privatpersonen, Vereine und Partner oder einer freien Unterstützung ab 5 € kannst du die Weiterentw",
+          "image": "assets/instagram/tennilo-1-18218596771318554.jpg",
+          "permalink": "https://www.instagram.com/p/Dg18KmgF2Px/",
+          "timestamp": "2026-12-12T09:05:24+0000"
+        },
+        {
           "id": "18158391352536963",
           "caption": "Neun Founders-Pakete. Eine gemeinsame Idee. 🎾 Für Privatpersonen, Vereine und Partner – von Bronze bis Founding Premium Partner. Auch freie Unterstützung ab 5 € ohne Paket ist möglich. Die Finanzierung startet am 14. Dezember um 10 Uhr auf Startnext. Die jeweiligen Leistungen und Bedingungen findest du auf der Projektseite. Entdecke die Pakete: startnext.com/tennilo-founders #TENNILO #TENNILOFounders #Crowdfunding #Startnext #Tennisverein",
-          "image": "assets/instagram/tennilo-1-18158391352536963.jpg",
+          "image": "assets/instagram/tennilo-2-18158391352536963.jpg",
           "permalink": "https://www.instagram.com/p/DgzoJKyDXrO/",
           "timestamp": "2026-12-11T11:31:59+0000"
         },
         {
           "id": "18133518346882661",
           "caption": "🎾 Was fehlt euch bei Tennis-Zähl-Apps? Eine App kann viele Funktionen haben – entscheidend ist, ob sie auf dem Tennisplatz praktisch funktioniert. 💡 Was würdet ihr verbessern? • Punkte einfacher eingeben oder korrigieren? • Spielstand und Sätze besser im Blick behalten? • Auch ohne Internet zuverlässig zählen? • Auswertungen, die nach dem Match wirklich helfen? 💬 Welche Funktion vermisst ihr besonders – und bei welcher App? #Tennis #tennilo #TennisCommunity #TennisApp #Spielstand",
-          "image": "assets/instagram/tennilo-2-18133518346882661.jpg",
+          "image": "assets/instagram/tennilo-3-18133518346882661.jpg",
           "permalink": "https://www.instagram.com/p/DgwyVEDDWsk/",
           "timestamp": "2026-12-10T09:03:23+0000"
-        },
-        {
-          "id": "18038127569909767",
-          "caption": "Von der Web-Demo auf die Watch. 🎾⌚ Heute ist ein besonderer Meilenstein erreicht: TENNILO Score läuft auf einer echten Apple Watch! Was als Idee begann, wird Schritt für Schritt Realität. Jetzt wird weiter getestet, optimiert und entwickelt. Der erste Praxistest ist für den 27. Dezember in Bad Saarow geplant. Digital Tennis. Real Passion. 🌐 tennilo.de #TENNILO #TENNILOScore #Tennis #AppleWatch #TennisApp #Meilenstein #AppDevelopment",
-          "image": "assets/instagram/tennilo-3-18038127569909767.jpg",
-          "permalink": "https://www.instagram.com/p/Dgs3hCNETfn/",
-          "timestamp": "2026-12-08T20:31:33+0000"
         }
       ]
     }
