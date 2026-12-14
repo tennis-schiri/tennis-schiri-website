@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-13T19:59:27Z",
+  "updated_at": "2026-12-14T22:48:40Z",
   "accounts": [
     {
       "key": "tennis-schiri",
@@ -8,25 +8,25 @@
       "profile_url": "https://www.instagram.com/tennis.schiri/",
       "posts": [
         {
+          "id": "18082955672430060",
+          "caption": "🎾 Aus Tennis-Schiri entsteht etwas Neues: tennilo! Wir entwickeln eine App, mit der Tennisvereine ihre Turniere einfacher organisieren können – von der Auslosung bis zum Ergebnis. Mit dem tennilo Founders-Kreis möchten wir Interessierte aus dem Vereinsleben früh in die Entwicklung einbeziehen. 💬 Du organisierst selbst Vereinsturniere oder möchtest die Entwicklung begleiten? Dann schreib @tennilo.app eine DM mit „FOUNDERS“ oder eine Mail an founders@tennilo.de. Aktuell ist das eine unverbindliche",
+          "image": "assets/instagram/tennis-schiri-1-18082955672430060.jpg",
+          "permalink": "https://www.instagram.com/p/Dg7GBdSF_xJ/",
+          "timestamp": "2026-12-14T09:10:02+0000"
+        },
+        {
           "id": "17979738249157027",
           "caption": "🎾 REGELCHECK #06: Netzaufschlag – Wiederholung? Der Aufschlag berührt das Netz und landet danach im richtigen Aufschlagfeld. Fehler oder Wiederholung? ✅ WIEDERHOLUNG! Nach den normalen ITF-Regeln wird derselbe Aufschlag erneut gespielt. Ein vorheriger erster Aufschlagfehler bleibt bestehen. 📖 ITF-Tennisregeln 2026: Regel 22 a. Bei ausdrücklich vereinbarten alternativen Zähl-/Spielweisen können andere Vorgaben gelten. 💬 Habt ihr schon einmal über einen Netzaufschlag diskutiert? #Tennis #Aufschlag",
-          "image": "assets/instagram/tennis-schiri-1-17979738249157027.jpg",
+          "image": "assets/instagram/tennis-schiri-2-17979738249157027.jpg",
           "permalink": "https://www.instagram.com/p/Dg4gungjSCD/",
           "timestamp": "2026-12-13T09:03:20+0000"
         },
         {
           "id": "17916315252575711",
           "caption": "🎾 Noch nie ein LK-Turnier gespielt? Die fünf wichtigen Schritte zur Anmeldung: ✅ Tennisverein & DTB-ID klären ✅ Ersteinstufung der LK über Verein/Landesverband ✅ tennis.de-Konto anlegen ✅ Gültige Lizenz für Ranglisten- und LK-Spieler erwerben ✅ Turnier suchen, Ausschreibung lesen, online melden und Zulassung prüfen. Gerade für Einsteiger wichtig: Erst mit dem Verein DTB-ID und LK klären, dann auf tennis.de die passende Lizenz aktivieren. Lies vor der Meldung immer die Ausschreibung. 🔖 Zum Speich",
-          "image": "assets/instagram/tennis-schiri-2-17916315252575711.jpg",
+          "image": "assets/instagram/tennis-schiri-3-17916315252575711.jpg",
           "permalink": "https://www.instagram.com/p/DgzXaMCDWkz/",
           "timestamp": "2026-12-11T09:07:09+0000"
-        },
-        {
-          "id": "18120215048521476",
-          "caption": "🎾 Zähl-Apps im Tennis – was nervt euch wirklich? Heute interessiert mich weniger, was auf der Funktionsliste steht, sondern was beim Spielen tatsächlich stört. Muss man zu oft aufs Handy schauen? Ist ein falscher Punkt schwer zu korrigieren? Fehlt euch eine Offline-Nutzung, ein verständlicher Spielstand oder eine gute Auswertung? 💬 Welche Sache müsste eure aktuelle Zähl-App unbedingt besser machen? Schreibt gern eine konkrete Situation in die Kommentare. #Tennis #TennisSchiri #TennisCommunity #T",
-          "image": "assets/instagram/tennis-schiri-3-18120215048521476.jpg",
-          "permalink": "https://www.instagram.com/p/DgwyXFajR1E/",
-          "timestamp": "2026-12-10T09:03:49+0000"
         }
       ]
     },
