@@ -3,6 +3,7 @@
   "use strict";
   const URL = "/data/nuliga-tournaments.json";
   let pending;
+  const lkEvents = new Set();
 
   async function load() {
     if (!pending) {
@@ -79,6 +80,7 @@
     const cards = root.querySelectorAll("#event-list .tournament-row, #tourney-grid > .tourney-card");
     for (const card of cards) {
       const id = card.dataset.eventId || card.id;
+      if (id && card.querySelector(".type-lk")) lkEvents.add(id);
       if (id && Object.prototype.hasOwnProperty.call(events, id)) {
         updateCard(card, events[id]);
       }
@@ -177,19 +179,36 @@
       return;
     }
     list.hidden = false;
+    const isLK = lkEvents.has(id);
     for (const c of record.competitions) {
       const row = document.createElement("div");
       const name = document.createElement("dt");
       const value = document.createElement("dd");
       name.textContent = c.name;
       value.textContent = c.count+" "+(c.type==="teams"?(c.count===1?"Team":"Teams"):(c.count===1?"Meldung":"Meldungen"));
+      if (isLK) {
+        // Only confirmed admissions establish the LK minimum field size.
+        const confirmed = quantity(c.confirmed) ? c.confirmed : null;
+        if (confirmed !== null) {
+          const playable = confirmed >= 3;
+          const marker = document.createElement("span");
+          marker.textContent = playable ? "Spielbar" : "Noch nicht spielbar";
+          marker.style.cssText = "display:inline-block;margin-inline-start:.5em;padding:.1em .5em;border-radius:4px;font-size:.78em;font-weight:700;vertical-align:baseline;";
+          marker.style.color = playable ? "#166534" : "#991b1b";
+          marker.style.backgroundColor = playable ? "#dcfce7" : "#fee2e2";
+          value.style.fontWeight = "700";
+          value.style.color = playable ? "#15803d" : "#dc2626";
+          marker.title = confirmed + " bestätigte " + (c.type === "teams" ? "Paarungen" : "Teilnehmer") + " (LK-Mindestzahl: 3)";
+          value.append(marker);
+        }
+      }
       row.append(name,value);
       list.append(row);
     }
     const stamp = registrationDate(record);
     note.textContent = (registrationStale(record)?"Letzter erfolgreicher Abruf: ":"Stand: ")+stamp+
       " · Quelle: "+(record.source==="nuliga"?"nuLiga (bestätigte und offene Meldungen)":"NK4 Tour")+
-      ". Doppel und Mixed werden als Teams gezählt.";
+      ". Doppel und Mixed werden als Teams gezählt." + (isLK ? " LK-Ampel: Grün ab 3 bestätigten Teilnehmern bzw. Paarungen, Rot darunter. Bewertung nach dem angezeigten Meldestand." : "");
   }
 
   window.TSNuLiga = { load, applyToCards, get, validSource, getRegistration, renderRegistration };
