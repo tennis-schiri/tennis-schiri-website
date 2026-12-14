@@ -57,38 +57,124 @@
     });
   }
  }
- function renderCompetitions(official){
-  const competitions=official?.competitions?.filter(c=>c&&typeof c.name==='string')||[];
-  if(competitions.length<10)return false;
-  const panel=$('event-competitions-panel');
-  const host=$('event-competitions-groups');
-  if(!panel||!host)return false;
-  const singlesWomen=[],singlesMen=[],doubles=[];
-  for(const item of competitions){
-   const name=item.name;
-   if(/^Damen .* Einzel/i.test(name))singlesWomen.push(name);
-   else if(/^Herren .* Einzel/i.test(name))singlesMen.push(name);
-   else doubles.push(name);
-  }
-  const groups=[['Damen · Einzel',singlesWomen],['Herren · Einzel',singlesMen],['Doppel & Mixed',doubles]];
-  for(const [heading,entries] of groups){
-   if(!entries.length)continue;
-   const section=newEl('section',undefined,'tourney-competition-group');
-   const title=newEl('h3',heading);
-   const list=newEl('ul');
-   for(const label of entries){
-    const clean=label.replace(/ \(-\)$/,'');
-    const item=newEl('li',clean.replace(/ \(S-4\)$/,''));
-    if(/\(S-4\)$/.test(label))item.append(newEl('span','S4','tourney-competition-grade'));
-    list.append(item);
+ function competitionEntry(item){
+  const raw=String(item.name||'').trim();
+  const grade=raw.match(/\((([ASJ])\s*-?\s*\d+)\)$/i)?.[1]?.replace(/\s|-/g,'')||'';
+  const base=raw.replace(/\s*\((?:[ASJ]\s*-?\s*\d+|-)\)$/i,'').replace(/\s*\(LK\s+[^)]*\)$/i,'').trim();
+  const type=item.type||(/\b(?:Doppel|Mixed)\b/i.test(base)?'teams':'singles');
+  let label=base.replace(/\b(?:Einzel|Doppel)\b/gi,'').replace(/\s+/g,' ').trim();
+  label=label.replace(/^U\s*(\d+)\s+(männlich|weiblich)$/i,(_,age,sex)=>(sex.toLowerCase()==='weiblich'?'Mädchen':'Jungen')+' U'+age)
+             .replace(/^(Mädchen|Jungen)\s+U\s*(\d+)$/i,(_,sex,age)=>sex+' U'+age);
+  if(!label)return null;
+  const key=type+':'+label.toLocaleLowerCase('de-DE');
+  const group=type==='teams'?'teams':/^(?:Damen|Mädchen|Juniorinnen)\b/i.test(label)?'women':/^(?:Herren|Jungen|Junioren)\b/i.test(label)?'men':'other';
+  return {key,label,type,group,grade,lk:item.lk||'',count:null};
+ }
+ function catalogueCompetitions(details){
+  const text=details.find(([name])=>name==='Konkurrenzen')?.[1]||'';
+  if(!text||/^Noch nicht/i.test(text))return [];
+  const items=[];
+  for(const segment of text.split(/\s+·\s+/)){
+   const prefix=segment.match(/^(Einzel|Doppel|Mixed):\s*(.+)$/i);
+   if(prefix){
+    for(const raw of prefix[2].split(/,\s*/)){
+     const youth=raw.match(/^(U\s*\d+)\s+männlich\/weiblich$/i);
+     for(const name of youth?[youth[1]+' männlich',youth[1]+' weiblich']:[raw]){
+      items.push({name,type:prefix[1].toLowerCase()==='einzel'?'singles':'teams'});
+     }
+    }
+   }else if(/^(?:Damen|Herren|Mixed|Senioren Mixed|Jungen|Mädchen|U\d+)\b/i.test(segment)){
+    items.push({name:segment});
    }
-   section.append(title,list);host.append(section);
   }
-  $('event-competitions-count').textContent=competitions.length+' Konkurrenzen';
-  const source=window.TSNuLiga?.validSource(official.source_url);
-  if(source){
-   const a=$('event-competitions-source');
-   a.href=source;a.hidden=false;
+  return items;
+ }
+ function renderCompetitions(official,registrations,details,isLK){
+  const panel=$('event-competitions-panel'),host=$('event-competitions-groups');
+  if(!panel||!host)return false;
+  const published=official?.competitions?.filter(c=>c&&typeof c.name==='string')||[];
+  const counts=registrations?.status!=='unavailable'&&Array.isArray(registrations?.competitions)?registrations.competitions:[];
+  const entries=new Map();
+  for(const c of published.length?published:catalogueCompetitions(details)){
+   const item=competitionEntry(c);
+   if(item&&!entries.has(item.key))entries.set(item.key,item);
+  }
+  for(const c of counts){
+   const item=competitionEntry(c);
+   if(!item)continue;
+   if(!entries.has(item.key))entries.set(item.key,item);
+   entries.get(item.key).count=c;
+  }
+  host.replaceChildren();
+  const note=$('event-registration-counts');
+  if(!entries.size){
+   host.append(newEl('p','Die Altersklassen sind noch nicht veröffentlicht.','tourney-competition-empty'));
+   $('event-competitions-count').textContent='Noch offen';
+  }else{
+   const all=[...entries.values()];
+   const groups=[
+    [all.some(x=>x.group==='women'&&/^Mädchen|^Juniorinnen/i.test(x.label))?'Damen & Juniorinnen · Einzel':'Damen · Einzel','women'],
+    [all.some(x=>x.group==='men'&&/^Jungen|^Junioren/i.test(x.label))?'Herren & Junioren · Einzel':'Herren · Einzel','men'],
+    ['Doppel & Mixed','teams'],['Weitere Konkurrenzen','other']];
+   for(const [heading,group] of groups){
+    const members=all.filter(x=>x.group===group);
+    if(!members.length)continue;
+    const section=newEl('section',undefined,'tourney-competition-group');
+    const title=newEl('h3',heading),list=newEl('ul');
+    for(const entry of members){
+     const item=newEl('li');
+     const label=newEl('span',entry.label,'tourney-competition-name');
+     if(entry.type==='teams'&&!/Mixed/i.test(entry.label))label.append(document.createTextNode(' Doppel'));
+     const badges=newEl('span',undefined,'tourney-competition-badges');
+     if(entry.grade)badges.append(newEl('span',entry.grade,'tourney-competition-grade'));
+     if(entry.lk&&new Set(published.map(x=>x.lk).filter(Boolean)).size>1)badges.append(newEl('span','LK '+entry.lk,'tourney-competition-grade'));
+     if(entry.count){
+      const c=entry.count;
+      const confirmed=Number.isSafeInteger(c.confirmed)?c.confirmed:null;
+      const pending=Number.isSafeInteger(c.pending)?c.pending:0;
+      const count=newEl('span',String(c.count)+(entry.type==='teams'?' Team'+(c.count===1?'':'s'):' Meld.'),'tourney-competition-count');
+      if(confirmed!==null)count.title=confirmed+' bestätigt'+(pending?' · '+pending+' offen':'');
+      if(isLK&&confirmed!==null){
+       const playable=confirmed>=3;
+       count.classList.add(playable?'is-playable':'is-not-playable');
+       count.title+=(count.title?' · ':'')+(playable?'Spielbar':'Noch nicht spielbar')+' (mind. 3 bestätigt)';
+       count.setAttribute('aria-label',count.textContent+', '+count.title);
+      }
+      badges.append(count);
+     }else{
+      const missing=newEl('span','–','tourney-competition-count is-unknown');
+      missing.title='Meldestand nicht verfügbar';missing.setAttribute('aria-label',missing.title);
+      badges.append(missing);
+     }
+     item.append(label,badges);list.append(item);
+    }
+    section.append(title,list);host.append(section);
+   }
+   $('event-competitions-count').textContent=all.length+' Konkurrenz'+(all.length===1?'':'en');
+  }
+  const source=window.TSNuLiga?.validSource(official?.source_url);
+  if(source){const a=$('event-competitions-source');a.href=source;a.hidden=false;}
+  if(note){
+   const pieces=[];
+   if(counts.length){
+    const kinds=new Set(counts.map(c=>c.type));
+    if(kinds.has('singles'))pieces.push(registrations.singles+' Einzelmeldungen');
+    if(kinds.has('teams'))pieces.push(registrations.teams+' Teams');
+    const checked=Date.parse(registrations.checked_at);
+    if(Number.isFinite(checked)){
+     const stale=registrations.status==='stale'||Date.now()-checked>36*60*60*1000;
+     pieces.push((stale?'Letzter erfolgreicher Abruf: ':'Stand: ')+new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'}).format(new Date(checked))+' Uhr');
+    }
+    pieces.push('Quelle: '+(registrations.source==='nuliga'?'nuLiga (bestätigte und offene Meldungen)':'NK4 Tour'));
+   }else pieces.push('Meldestand noch nicht verfügbar');
+   note.querySelector('[data-registration-summary]').textContent=pieces.join(' · ');
+   const legend=note.querySelector('[data-registration-note]');
+   legend.hidden=!isLK||!counts.length;
+   legend.replaceChildren();
+   if(!legend.hidden){
+    legend.append(newEl('span','Spielbar','tourney-competition-count is-playable'),document.createTextNode(' ab 3 bestätigten Meldungen/Paarungen · '),newEl('span','Noch nicht spielbar','tourney-competition-count is-not-playable'),document.createTextNode(' unter 3'));
+   }
+   note.hidden=false;
   }
   panel.hidden=false;
   return true;
@@ -220,11 +306,8 @@
     $('event-my-day')?.closest('.tourney-detail-panel')?.setAttribute('hidden','');
    }
    const official=!workshop&&window.TSNuLiga?.get?await window.TSNuLiga.get(id):null;
-   const expanded=renderCompetitions(official);
-   if(!workshop && window.TSNuLiga?.getRegistration){
-    const registrations=await window.TSNuLiga.getRegistration(id);
-    window.TSNuLiga.renderRegistration(id,registrations);
-   }
+   const registrations=!workshop&&window.TSNuLiga?.getRegistration?await window.TSNuLiga.getRegistration(id):null;
+   const expanded=!workshop&&renderCompetitions(official,registrations,details,!!card.querySelector('.type-lk'));
    const myDay=$('event-my-day');
    if(myDay)myDay.href='../mein-turniertag/?turnier='+encodeURIComponent(id);
    document.title=title+' | Termine | Tennis-Schiri';
