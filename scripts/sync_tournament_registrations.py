@@ -400,17 +400,30 @@ def app_counts(driver, session, event, url):
                 time.sleep(3)
     if check_host(driver) != APP:
         raise ReadError("app_auth")
-    def ready(d):
-        return d.find_element(By.TAG_NAME, "body").text
-    WebDriverWait(driver, 15).until(lambda d: bool(re.search(r"\d+\s+Zulassungen?", ready(d))))
-    text = ready(driver)
-    if not title_matches(event, text[:2000]) or "konkurrenzen" not in norm(text):
-        raise ReadError("app_identity")
-    rows = parse_nuliga(text)
-    # Known current event: all nine cards must be read.
-    if event["id"] == "turnier-bad-saarow-2026-12-27" and len(rows) != 9:
-        raise ReadError("incomplete_bad_saarow")
-    return rows
+    # The app renders asynchronously; the first admission badge may belong
+    # to an incomplete view. Wait for identity, all cards and stable aggregates.
+    deadline = time.monotonic() + 35
+    previous = None
+    last_reason = "admissions_missing"
+    while time.monotonic() < deadline:
+        if check_host(driver) != APP:
+            raise ReadError("app_auth")
+        text = driver.find_element(By.TAG_NAME, "body").text
+        try:
+            if not title_matches(event, text[:2000]) or "konkurrenzen" not in norm(text):
+                raise ReadError("app_identity")
+            rows = parse_nuliga(text)
+            if event["id"] == "turnier-bad-saarow-2026-12-27" and len(rows) != 9:
+                raise ReadError("incomplete_bad_saarow")
+            if rows == previous:
+                return rows
+            previous = rows
+            last_reason = "unstable_competition_view"
+        except ReadError as exc:
+            previous = None
+            last_reason = str(exc)
+        time.sleep(1.5)
+    raise ReadError(last_reason)
 
 def record(event, rows, timestamp):
     return dict(source=event["source"], date_start=event["date"].isoformat(), status="current",
@@ -465,17 +478,27 @@ def main():
                     # Refresh the personal portal before the next group without trying alternate credentials.
                     try: page = get_page(s,"https://"+portal+"/",portal)
                     except Exception: pass
-            driver = None
-            try:
-                for event in subset:
-                    if event["id"] not in links:
-                        failed(event,ReadError("tournament_not_available"));continue
+            for event in subset:
+                if event["id"] not in links:
+                    failed(event,ReadError("tournament_not_available"));continue
+                # Isolate application state between tournaments. On transient
+                # rendering or navigation failures retry once in a new browser.
+                for attempt in range(2):
+                    driver = None
                     try:
-                        if driver is None: driver = browser()
-                        success(event,app_counts(driver,s,event,links[event["id"]]))
-                    except Exception as exc: failed(event,exc)
-            finally:
-                if driver: driver.quit()
+                        driver = browser()
+                        rows = app_counts(driver,s,event,links[event["id"]])
+                        success(event,rows)
+                        break
+                    except Exception as exc:
+                        if attempt == 1:
+                            failed(event,exc)
+                        else:
+                            reason = str(exc) if isinstance(exc, ReadError) else type(exc).__name__
+                            print("RETRY",event["id"],reason,flush=True)
+                    finally:
+                        if driver:
+                            driver.quit()
     result = {"version":1,"updated_at":stamp,"events":output}
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
