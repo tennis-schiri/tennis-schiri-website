@@ -12,11 +12,11 @@
 <meta property="og:image" content="https://tennis-schiri.de/assets/branding/ts-logo-ball.png">
 <meta property="og:image:alt" content="Tennis-Schiri – offizielles Logo">
 <link rel="stylesheet" href="../assets/site.css?v=20261201-2">
-<link rel="stylesheet" href="../assets/tournament-detail.css?v=3">
+<link rel="stylesheet" href="../assets/tournament-detail.css?v=20261214-konkurrenzen">
 <script src="../assets/privacy-consent.js?v=1" defer></script>
 <script src="../assets/back-to-top.js?v=5" defer></script>
 <script src="../assets/nuliga-tournaments.js?v=20261214-lk-ampel" defer></script>
-<script src="../assets/tournament-detail.js?v=20261209-meldestand" defer></script>
+<script src="../assets/tournament-detail.js?v=20261214-konkurrenzen" defer></script>
 </head>
 <body>
 <header class="site-head"><div class="container header-inner">
@@ -52,16 +52,13 @@
  <section class="tourney-detail-panel tourney-detail-competitions" id="event-competitions-panel" aria-labelledby="event-competitions-heading" hidden>
    <div class="tourney-competitions-title"><div><span class="eyebrow kicker">OFFIZIELLE KONKURRENZEN</span><h2 id="event-competitions-heading">Altersklassen &amp; Wettbewerbe</h2></div><strong id="event-competitions-count"></strong></div>
    <div class="tourney-competitions-groups" id="event-competitions-groups"></div>
+   <div id="event-registration-counts" class="tourney-competition-registration" hidden><p data-registration-summary></p><p data-registration-note hidden></p></div>
    <a id="event-competitions-source" href="#" target="_blank" rel="noopener noreferrer" class="tourney-detail-secondary" hidden>Im offiziellen nuLiga-Kalender nachsehen ↗</a>
  </section>
  <div class="tourney-detail-columns">
   <div class="tourney-detail-primary">
    <section class="tourney-detail-panel" aria-labelledby="event-facts-title"><h2 id="event-facts-title">Alles zum Termin</h2><dl id="event-facts" class="tourney-detail-facts"></dl><p class="tourney-detail-desc" id="event-description" hidden></p><div class="tourney-detail-cta" id="event-registration"></div></section>
-   <section class="tourney-detail-panel" id="event-registration-counts" aria-labelledby="event-registration-counts-title" hidden>
-     <div class="eyebrow kicker">AKTUELLER MELDESTAND</div><h2 id="event-registration-counts-title">Anmeldungen</h2>
-     <h3 data-registration-summary></h3><dl class="tourney-detail-facts" data-registration-competitions hidden></dl>
-     <p class="tourney-detail-desc" data-registration-note></p>
-   </section>
+   
    <section class="tourney-detail-panel" aria-labelledby="event-location-title"><h2 id="event-location-title">Veranstaltungsort &amp; Anfahrt</h2><h3 id="event-venue"></h3><address id="event-address"></address><div class="tourney-detail-cta" id="event-directions"></div><div class="tourney-detail-map" id="event-map"><div class="tourney-map-gate" id="event-map-gate"><p>Die Karte wird erst geladen, wenn du sie öffnen möchtest. Dabei wird eine Verbindung zu Google Maps hergestellt.</p><button type="button" id="event-load-map" class="btn btn-dark">Karte anzeigen ↗</button></div></div></section>
   </div>
   <aside class="tourney-detail-side">
