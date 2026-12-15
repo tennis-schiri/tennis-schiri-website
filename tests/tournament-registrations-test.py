@@ -12,7 +12,8 @@ for uid,rec in feed["events"].items():
     assert rec["source"] in ("nk4","nuliga")
     date.fromisoformat(rec["date_start"])
     assert rec["status"] in ("current","stale","unavailable")
-    assert set(rec)<={"source","date_start","status","attempted_at","checked_at","competitions","singles","teams"}
+    assert set(rec)<={"source","date_start","status","attempted_at","checked_at","competitions","singles","teams","capture"}
+    assert "capture" not in rec or (rec["source"]=="nuliga" and rec["capture"]=="manual" and rec["status"]!="unavailable")
     if "attempted_at" in rec:
         datetime.fromisoformat(rec["attempted_at"].replace("Z","+00:00"))
     if rec["status"]=="unavailable":
@@ -27,7 +28,9 @@ for uid,rec in feed["events"].items():
         assert re.fullmatch(r"[\w\s().,/+-]{1,90}",c["name"])
         assert c["type"] in ("singles","teams")
         assert type(c["count"]) is int and 0<=c["count"]<=10000
-        if rec["source"]=="nuliga":
+        if rec.get("capture")=="manual":
+            assert "confirmed" not in c and "pending" not in c
+        elif rec["source"]=="nuliga":
             assert type(c["confirmed"]) is int and c["confirmed"]>=0
             assert type(c["pending"]) is int and c["pending"]>=0
             assert c["count"]==c["confirmed"]+c["pending"]

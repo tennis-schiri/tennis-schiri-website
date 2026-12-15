@@ -1,80 +1,63 @@
 {
   "version": 1,
-  "updated_at": "2026-12-15T10:18:11+00:00",
+  "updated_at": "2026-12-15T15:08:00+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
+      "status": "current",
+      "checked_at": "2026-12-15T15:08:00+00:00",
       "attempted_at": "2026-12-15T10:18:11+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 10,
-          "confirmed": 10,
-          "pending": 0
+          "count": 11
         },
         {
           "name": "Damen",
           "type": "singles",
-          "count": 2,
-          "confirmed": 2,
-          "pending": 0
+          "count": 2
         },
         {
           "name": "Herren 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U18 männlich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 männlich",
           "type": "singles",
-          "count": 10,
-          "confirmed": 10,
-          "pending": 0
+          "count": 12
         },
         {
           "name": "U18 weiblich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 weiblich",
           "type": "singles",
-          "count": 2,
-          "confirmed": 2,
-          "pending": 0
+          "count": 2
         },
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 7,
-          "confirmed": 7,
-          "pending": 0
+          "count": 7
         }
       ],
-      "singles": 24,
-      "teams": 7
+      "singles": 27,
+      "teams": 7,
+      "capture": "manual"
     },
     "turnier-nk4-neuenhagen-2026-12-29": {
       "source": "nk4",

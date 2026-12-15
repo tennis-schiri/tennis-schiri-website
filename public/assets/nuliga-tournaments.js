@@ -161,7 +161,7 @@
     const available = record.status !== "unavailable";
     chip.textContent = registrationSummary(record)+(available && registrationStale(record)?" · letzter Stand":"");
     chip.classList.toggle("registration-unavailable",!available);
-    chip.title = available ? "Meldestand "+registrationDate(record)+(record.source==="nuliga"?"; einschließlich offener Meldungen":"") :
+    chip.title = available ? "Meldestand "+registrationDate(record)+(record.capture==="manual"?"; manuell aus nuTurnier übernommen":record.source==="nuliga"?"; einschließlich offener Meldungen":"") :
       "Noch keine verlässlichen Meldezahlen vorhanden";
   }
   function renderRegistration(id,record) {
@@ -206,6 +206,11 @@
       list.append(row);
     }
     const stamp = registrationDate(record);
+    if (record.capture === "manual") {
+      note.textContent = (registrationStale(record)?"Letzter Meldestand: ":"Stand: ")+stamp+
+        " · Meldungen manuell aus nuTurnier übernommen. Die Zahl der bestätigten Zulassungen ist nicht ausgewiesen. Doppel und Mixed werden als Teams gezählt.";
+      return;
+    }
     note.textContent = (registrationStale(record)?"Letzter erfolgreicher Abruf: ":"Stand: ")+stamp+
       " · Quelle: "+(record.source==="nuliga"?"nuLiga (bestätigte und offene Meldungen)":"NK4 Tour")+
       ". Doppel und Mixed werden als Teams gezählt." + (isLK ? " LK-Ampel: Grün ab 3 bestätigten Teilnehmern bzw. Paarungen, Rot darunter. Bewertung nach dem angezeigten Meldestand." : "");
