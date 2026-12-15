@@ -156,6 +156,7 @@
   if(source){const a=$('event-competitions-source');a.href=source;a.hidden=false;}
   if(note){
    const pieces=[];
+   const manual=registrations?.capture==='manual';
    if(counts.length){
     const kinds=new Set(counts.map(c=>c.type));
     if(kinds.has('singles'))pieces.push(registrations.singles+' Einzelmeldungen');
@@ -163,13 +164,13 @@
     const checked=Date.parse(registrations.checked_at);
     if(Number.isFinite(checked)){
      const stale=registrations.status==='stale'||Date.now()-checked>36*60*60*1000;
-     pieces.push((stale?'Letzter erfolgreicher Abruf: ':'Stand: ')+new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'}).format(new Date(checked))+' Uhr');
+     pieces.push((stale?(manual?'Letzter Meldestand: ':'Letzter erfolgreicher Abruf: '):'Stand: ')+new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',dateStyle:'short',timeStyle:'short'}).format(new Date(checked))+' Uhr');
     }
-    pieces.push('Quelle: '+(registrations.source==='nuliga'?'nuLiga (bestätigte und offene Meldungen)':'NK4 Tour'));
+    pieces.push(manual?'Quelle: manuell aus nuTurnier übernommen; bestätigte Zulassungen nicht ausgewiesen':'Quelle: '+(registrations.source==='nuliga'?'nuLiga (bestätigte und offene Meldungen)':'NK4 Tour'));
    }else pieces.push('Meldestand noch nicht verfügbar');
    note.querySelector('[data-registration-summary]').textContent=pieces.join(' · ');
    const legend=note.querySelector('[data-registration-note]');
-   legend.hidden=!isLK||!counts.length;
+   legend.hidden=!isLK||!counts.some(c=>Number.isSafeInteger(c.confirmed));
    legend.replaceChildren();
    if(!legend.hidden){
     legend.append(newEl('span','Spielbar','tourney-competition-count is-playable'),document.createTextNode(' ab 3 bestätigten Meldungen/Paarungen · '),newEl('span','Noch nicht spielbar','tourney-competition-count is-not-playable'),document.createTextNode(' unter 3'));
