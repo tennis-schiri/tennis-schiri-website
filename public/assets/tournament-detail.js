@@ -134,12 +134,21 @@
       const pending=Number.isSafeInteger(c.pending)?c.pending:0;
       const count=newEl('span',String(c.count)+(entry.type==='teams'?' Team'+(c.count===1?'':'s'):' Meld.'),'tourney-competition-count');
       if(confirmed!==null)count.title=confirmed+' bestätigt'+(pending?' · '+pending+' offen':'');
-      if(isLK&&confirmed!==null){
-       const playable=confirmed>=3;
-       count.classList.add(playable?'is-playable':'is-not-playable');
-       count.title+=(count.title?' · ':'')+(playable?'Spielbar':'Noch nicht spielbar')+' (mind. 3 bestätigt)';
-       count.setAttribute('aria-label',count.textContent+', '+count.title);
+      if(c.count===0){
+       count.classList.add('is-zero');
+       count.title='Keine Meldungen';
+      }else if(isLK){
+       if(confirmed===null&&c.count>=3){
+        count.classList.add('is-unverified');
+        count.title='Zulassungen nicht ausgewiesen';
+       }else{
+        const playable=confirmed!==null&&confirmed>=3;
+        count.classList.add(playable?'is-playable':'is-not-playable');
+        count.title+=(count.title?' · ':'')+(playable?'Spielbar':'Noch nicht spielbar')+
+         (confirmed===null?' (weniger als 3 Meldungen)':' (mind. 3 bestätigt)');
+       }
       }
+      if(count.title)count.setAttribute('aria-label',count.textContent+', '+count.title);
       badges.append(count);
      }else{
       const missing=newEl('span','–','tourney-competition-count is-unknown');
@@ -170,10 +179,15 @@
    }else pieces.push('Meldestand noch nicht verfügbar');
    note.querySelector('[data-registration-summary]').textContent=pieces.join(' · ');
    const legend=note.querySelector('[data-registration-note]');
-   legend.hidden=!isLK||!counts.some(c=>Number.isSafeInteger(c.confirmed));
+   const hasConfirmed=counts.some(c=>Number.isSafeInteger(c.confirmed));
+   legend.hidden=!isLK||!counts.length;
    legend.replaceChildren();
    if(!legend.hidden){
-    legend.append(newEl('span','Spielbar','tourney-competition-count is-playable'),document.createTextNode(' ab 3 bestätigten Meldungen/Paarungen · '),newEl('span','Noch nicht spielbar','tourney-competition-count is-not-playable'),document.createTextNode(' unter 3'));
+    legend.append(newEl('span','Keine Meldungen','tourney-competition-count is-zero'),document.createTextNode(' · '),
+      newEl('span','Noch nicht spielbar','tourney-competition-count is-not-playable'));
+    if(hasConfirmed)legend.append(document.createTextNode(' · '),
+      newEl('span','Spielbar','tourney-competition-count is-playable'),
+      document.createTextNode(' ab 3 bestätigten Zulassungen bzw. Paarungen'));
    }
    note.hidden=false;
   }
