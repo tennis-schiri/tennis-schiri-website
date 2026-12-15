@@ -84,3 +84,21 @@ jobs:
               raise SystemExit("Live-Meldedaten stimmen nicht mit dem geprüften Stand überein")
           print("Meldedaten live verifiziert:", len(actual["events"]), "Turniere")
           PY
+      - name: Abrufstatus getrennt vom Upload prüfen
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          events = json.loads(Path("public/data/tournament-registrations.json").read_text())["events"]
+          failed_sources = []
+          for source in sorted({item["source"] for item in events.values()}):
+              records = [item for item in events.values() if item["source"] == source]
+              current = sum(item["status"] == "current" for item in records)
+              print(f"{source}: {current}/{len(records)} aktuell")
+              if current < len(records):
+                  print(f"::warning::{source}: {len(records)-current} Turniere nicht aktuell; letzter verlässlicher Stand bleibt erhalten.")
+              if not current:
+                  failed_sources.append(source)
+          if failed_sources:
+              raise SystemExit("Kein erfolgreicher Abruf für: " + ", ".join(failed_sources) + ". Daten-Upload wurde bereits verifiziert.")
+          PY

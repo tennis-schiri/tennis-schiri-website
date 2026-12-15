@@ -1,7 +1,8 @@
 import unittest
+from unittest.mock import Mock
 from datetime import date
 from pathlib import Path
-from sync_tournament_registrations import catalogue, parse_nuliga, ReadError, record, fail_record
+from sync_tournament_registrations import catalogue, parse_nuliga, ReadError, record, fail_record, request
 from build_newsletter_events import tournament_rows
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -64,6 +65,12 @@ class RegistrationsTest(unittest.TestCase):
     def setUp(self):
         self.event={"source":"nuliga","date":date(2026,12,27),"id":"turnier-bad-saarow-2026-12-27"}
         self.stamp="2026-12-09T09:17:24Z"
+    def test_http_failure_reports_only_status_and_host(self):
+        session = Mock()
+        session.request.return_value.status_code = 403
+        with self.assertRaisesRegex(ReadError, r"^http_403_tvbb\.liga\.nu$"):
+            request(session, "GET", "https://tvbb.liga.nu/private?session=redacted", {"tvbb.liga.nu"})
+        session.request.assert_called_once()
     def test_confirmed_and_pending(self):
         rows=parse_nuliga(CARDS)
         self.assertEqual(len(rows),9)

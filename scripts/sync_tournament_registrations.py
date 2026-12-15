@@ -64,7 +64,10 @@ def request(session, method, url, allowed, **kwargs):
                     raise ReadError("post_redirect_refused")
                 method, kwargs = "GET", {}
             continue
-        response.raise_for_status()
+        # Report only the approved host and numeric HTTP status, never URLs
+        # (which may contain session identifiers), headers or response bodies.
+        if response.status_code >= 400:
+            raise ReadError("http_%d_%s" % (response.status_code, urlparse(url).hostname))
         return response
     raise ReadError("redirect_limit")
 
@@ -474,7 +477,8 @@ def main():
                     page, found = find_group(s,portal,page,club,year,group)
                     links.update(found)
                 except Exception as exc:
-                    for e in group: print("GROUP_UNAVAILABLE",e["id"],type(exc).__name__,flush=True)
+                    reason = str(exc) if isinstance(exc, ReadError) else type(exc).__name__
+                    for e in group: print("GROUP_UNAVAILABLE",e["id"],reason,flush=True)
                     # Refresh the personal portal before the next group without trying alternate credentials.
                     try: page = get_page(s,"https://"+portal+"/",portal)
                     except Exception: pass
