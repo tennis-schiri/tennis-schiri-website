@@ -138,15 +138,7 @@
        count.classList.add('is-zero');
        count.title='Keine Meldungen';
       }else if(isLK){
-       if(confirmed===null&&c.count>=3){
-        count.classList.add('is-unverified');
-        count.title='Zulassungen nicht ausgewiesen';
-       }else{
-        const playable=confirmed!==null&&confirmed>=3;
-        count.classList.add(playable?'is-playable':'is-not-playable');
-        count.title+=(count.title?' · ':'')+(playable?'Spielbar':'Noch nicht spielbar')+
-         (confirmed===null?' (weniger als 3 Meldungen)':' (mind. 3 bestätigt)');
-       }
+       count.classList.add(c.count>=3?'is-playable':'is-not-playable');
       }
       if(count.title)count.setAttribute('aria-label',count.textContent+', '+count.title);
       badges.append(count);
@@ -179,15 +171,12 @@
    }else pieces.push('Meldestand noch nicht verfügbar');
    note.querySelector('[data-registration-summary]').textContent=pieces.join(' · ');
    const legend=note.querySelector('[data-registration-note]');
-   const hasConfirmed=counts.some(c=>Number.isSafeInteger(c.confirmed));
    legend.hidden=!isLK||!counts.length;
    legend.replaceChildren();
    if(!legend.hidden){
     legend.append(newEl('span','Keine Meldungen','tourney-competition-count is-zero'),document.createTextNode(' · '),
-      newEl('span','Noch nicht spielbar','tourney-competition-count is-not-playable'));
-    if(hasConfirmed)legend.append(document.createTextNode(' · '),
-      newEl('span','Spielbar','tourney-competition-count is-playable'),
-      document.createTextNode(' ab 3 bestätigten Zulassungen bzw. Paarungen'));
+      newEl('span','1–2 Meldungen','tourney-competition-count is-not-playable'),document.createTextNode(' · '),
+      newEl('span','Ab 3 Meldungen','tourney-competition-count is-playable'));
    }
    note.hidden=false;
   }

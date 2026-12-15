@@ -170,10 +170,9 @@ html[data-theme="dark"] body.is-workshop-detail .tourney-detail-secondary{color:
 .tourney-competition-name{min-width:0;overflow-wrap:anywhere}
 .tourney-competition-badges{display:inline-flex;flex:0 0 auto;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:60%}
 .tourney-competition-count{display:inline-block;border:1px solid #d5e0d1;background:#edf3e9;color:#345540;border-radius:8px;padding:3px 6px;font-size:11px;font-weight:800;white-space:nowrap;line-height:1.35;font-variant-numeric:tabular-nums}
-.tourney-competition-count.is-playable{color:#166534;background:#dcfce7;border-color:#86c99b}
+.tourney-competition-count.is-playable{color:#166534;background:#dcfce7;border-color:#86c99b;font-weight:800}
 .tourney-competition-count.is-not-playable{color:#991b1b;background:#fee2e2;border-color:#e9a1a1;font-weight:400}
 .tourney-competition-count.is-zero{color:#475569;background:#e5e7eb;border-color:#cbd5e1;font-weight:400}
-.tourney-competition-count.is-unverified{color:#475569;background:transparent;border-color:#cbd5e1;font-weight:400}
 .tourney-competition-count.is-unknown{color:#647568;background:transparent}
 .tourney-competition-empty{grid-column:1/-1;margin:0;color:inherit}
 .tourney-competition-registration{margin-top:16px;padding-top:12px;border-top:1px solid #dbe7d6;font-size:12px;line-height:1.7;color:#506d56}
@@ -184,5 +183,4 @@ html[data-theme="dark"] .tourney-competition-count{background:#294c36;color:#d6e
 html[data-theme="dark"] .tourney-competition-count.is-playable{background:#14532d;color:#dcfce7;border-color:#4b9865}
 html[data-theme="dark"] .tourney-competition-count.is-not-playable{background:#7f1d1d;color:#fee2e2;border-color:#b95c5c}
 html[data-theme="dark"] .tourney-competition-count.is-zero{background:#374151;color:#e5e7eb;border-color:#6b7280}
-html[data-theme="dark"] .tourney-competition-count.is-unverified{background:transparent;color:#e5e7eb;border-color:#6b7280}
 html[data-theme="dark"] .tourney-competition-count.is-unknown{background:transparent;color:var(--ts-text);border-color:var(--ts-line)}
