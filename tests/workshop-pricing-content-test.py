@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Keep workshop public copy, signup and official TVBB download link in sync."""
 from pathlib import Path
+import re
 
 root=Path(__file__).resolve().parents[1]/"public"
 pages={
@@ -23,7 +24,9 @@ for name in ("index.html","leistungen/index.html"):
     assert "PayPal (15 € bis 31.01.2027, danach 25 €)" in content
 
 assert "tourney-workshop-price-later" in pages["turniere/termin.html"]
-assert "tournament-detail.css?v=3" in pages["turniere/termin.html"]
+assert re.search(r'tournament-detail\.css\?v=[\w.-]+["\']', pages["turniere/termin.html"]), "Versioniertes Detailseiten-Stylesheet fehlt"
+detail_css=(root/"assets/tournament-detail.css").read_text(encoding="utf-8")
+assert ".tourney-workshop-price-later" in detail_css, "Gestaltung der zweiten Preisstufe fehlt"
 lib=(root/"workshop-lib.php").read_text(encoding="utf-8")
 handler=(root/"workshop.php").read_text(encoding="utf-8")
 assert "workshopGuestFeeCents()" in lib
