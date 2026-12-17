@@ -45,6 +45,14 @@ $formatted['body']="**Hinweis & <Test>**\nText darunter\n\nNormaler Absatz";
 [, $formattedPlain, $formattedHtml]=boMailContent($formatted,['name'=>'Max Beispiel'],false);
 boAssert(str_contains($formattedHtml,'<strong>Hinweis &amp; &lt;Test&gt;</strong><br>'),'Bold heading not rendered safely');
 boAssert(str_contains($formattedPlain,'Hinweis & <Test>')&&!str_contains($formattedPlain,'**Hinweis'),'Plaintext contains formatting markers');
+// Form POST textareas serialize newlines as CRLF, including when headings share a paragraph.
+foreach (["\r\n","\r"] as $newline) {
+ $formatted['body']=str_replace("\n",$newline,"Hallo zusammen,\n\n**Zusätzliche Hallenkapazitäten**\nText darunter\n\n**Hinweis zur Hartplatzhalle**\nWeitere Infos");
+ [, $browserPlain, $browserHtml]=boMailContent($formatted,['name'=>'Alex Beispiel'],false);
+ boAssert(str_contains($browserHtml,'<strong>Zusätzliche Hallenkapazitäten</strong><br>')&&str_contains($browserHtml,'<strong>Hinweis zur Hartplatzhalle</strong><br>'),'Browser textarea headings not rendered');
+ boAssert(!str_contains($browserPlain,'**'),'Plaintext contains heading markers after browser submission');
+}
+
 
 $st=$db->prepare("INSERT INTO bo_deliveries(campaign_id,contact_id,email,name,state) VALUES(?,?,?,?, 'pending')");
 $st->execute([$row['id'],1,'max@example.com','Max Beispiel']);

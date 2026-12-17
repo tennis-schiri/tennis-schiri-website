@@ -241,6 +241,8 @@ function boRenderTokens(string $raw,array $campaign,array $contact): string {
 function boMailContent(array $campaign,array $contact,bool $preview=false): array {
  $subject=boRenderTokens((string)$campaign['subject'],$campaign,$contact);
  $body=boRenderTokens((string)$campaign['body'],$campaign,$contact);
+ // Browser form submissions use CRLF; normalize before line-based formatting.
+ $body=str_replace(["\r\n","\r"],"\n",$body);
  $esc=static fn($value)=>boEsc($value);
  $htmlBody='';
  foreach(preg_split('/\R{2,}/u',trim($body))?:[] as $part) {
