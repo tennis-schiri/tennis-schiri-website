@@ -40,6 +40,12 @@ boAssert(str_contains($html,'ts-logo-dunkel.png'),'Approved brand logo missing')
 [,,$realHtml]=boMailContent($row,['name'=>'Max Beispiel'],false);
 boAssert(!str_contains($realHtml,'TEST / VORSCHAU'),'Test banner in real email');
 boAssert(!str_contains($realHtml,'Newsletter abbestellen'),'Organizational mails must not pretend to be opt-in newsletters');
+$formatted=$row;
+$formatted['body']="**Hinweis & <Test>**\nText darunter\n\nNormaler Absatz";
+[, $formattedPlain, $formattedHtml]=boMailContent($formatted,['name'=>'Max Beispiel'],false);
+boAssert(str_contains($formattedHtml,'<strong>Hinweis &amp; &lt;Test&gt;</strong><br>'),'Bold heading not rendered safely');
+boAssert(str_contains($formattedPlain,'Hinweis & <Test>')&&!str_contains($formattedPlain,'**Hinweis'),'Plaintext contains formatting markers');
+
 $st=$db->prepare("INSERT INTO bo_deliveries(campaign_id,contact_id,email,name,state) VALUES(?,?,?,?, 'pending')");
 $st->execute([$row['id'],1,'max@example.com','Max Beispiel']);
 boAssert((int)$db->query("SELECT COUNT(*) FROM bo_deliveries WHERE state='pending'")->fetchColumn()===1,'Pending delivery missing');
