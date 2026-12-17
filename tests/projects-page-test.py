@@ -12,20 +12,20 @@ style = (root / "assets/project-showcase.css").read_text(encoding="utf-8")
 for token in (
     'id="tennilo"', 'id="clubdisplay"', 'href="projekte/#score"',
     'href="projekte/#clubdisplay"', 'class="ts-projects-grid"',
-    'src="assets/projekte-score-watch.png"',
+    'src="assets/score-app-watch-20261217.webp"',
     'src="assets/projekte-clubdisplay-vorschau.svg"',
 ):
     assert token in home, f"Startseiten-Teaser fehlt: {token}"
 for token in (
     'id="score"', 'id="clubdisplay"', 'id="score-einblicke"',
-    'src="../assets/projekte-score-watch.png"',
-    'src="../assets/projekte-score-phone.png"',
-    'src="../assets/projekte-score-board.png"',
+    'src="../assets/score-app-watch-20261217.webp"',
+    'src="../assets/score-app-phone-20261217.webp"',
+    'src="../assets/score-app-board-20261217.webp"',
     'src="../assets/projekte-clubdisplay-vorschau.svg"',
     'src="../assets/projekte-clubdisplay-logo.png"',
     'https://tennilo.de/clubdisplay/',
     'https://clubdisplay.tennilo.de/',
-    'kein', 'Prototyp',
+    'kein', 'Testversion',
 ):
     assert token in page, f"Projektseite unvollständig: {token}"
 assert 'keine echte bildschirmaufnahme' in page.lower(), "Illustration muss gekennzeichnet bleiben"
@@ -45,6 +45,11 @@ for filename, expected in official_blobs.items():
     assert data.startswith(b"\x89PNG\r\n\x1a\n"), f"Ungültige Bilddatei: {filename}"
     blob = hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
     assert blob == expected, f"Originalbild verändert: {filename}"
+
+# New native app images must be authentic WebP assets and deployable.
+for filename in ["score-app-watch-20261217.webp","score-app-phone-20261217.webp","score-app-board-20261217.webp"]:
+    data = (root / "assets" / filename).read_bytes()
+    assert data[:4] == b"RIFF" and data[8:12] == b"WEBP", filename
 
 # Founders is a distinct funding initiative; the project teaser must link
 # to the official information and never simulate a checkout on this website.

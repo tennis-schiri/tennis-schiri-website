@@ -78,6 +78,9 @@ jobs:
             public/assets/projekte-score-watch.png \
             public/assets/projekte-score-phone.png \
             public/assets/projekte-score-board.png \
+            public/assets/score-app-watch-20261217.webp \
+            public/assets/score-app-phone-20261217.webp \
+            public/assets/score-app-board-20261217.webp \
             public/assets/projekte-clubdisplay-vorschau.svg \
             public/assets/projekte-clubdisplay-logo.png \
             public/assets/home-refresh.css \
@@ -148,6 +151,9 @@ jobs:
             public/assets/projekte-score-watch.png \
             public/assets/projekte-score-phone.png \
             public/assets/projekte-score-board.png \
+            public/assets/score-app-watch-20261217.webp \
+            public/assets/score-app-phone-20261217.webp \
+            public/assets/score-app-board-20261217.webp \
             public/assets/projekte-clubdisplay-vorschau.svg \
             public/assets/projekte-clubdisplay-logo.png \
             public/assets/home-refresh.css \
