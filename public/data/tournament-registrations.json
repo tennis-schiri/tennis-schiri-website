@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "updated_at": "2026-12-18T09:05:04+00:00",
+  "updated_at": "2026-12-18T10:10:17+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren",
@@ -63,8 +63,8 @@
       "source": "nk4",
       "date_start": "2026-12-29",
       "status": "current",
-      "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "checked_at": "2026-12-18T10:10:17+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Mädchen U12",
@@ -123,9 +123,9 @@
     "turnier-bad-saarow-2027-01-30": {
       "source": "nuliga",
       "date_start": "2027-01-30",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren",
@@ -180,9 +180,9 @@
     "turnier-bad-saarow-2027-02-06": {
       "source": "nuliga",
       "date_start": "2027-02-06",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren",
@@ -237,9 +237,9 @@
     "turnier-neuenhagen-mixed-2027": {
       "source": "nuliga",
       "date_start": "2027-03-27",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Mixed 40",
@@ -260,20 +260,20 @@
       "source": "nuliga",
       "date_start": "2027-04-24",
       "status": "unavailable",
-      "attempted_at": "2026-12-17T11:38:01+00:00"
+      "attempted_at": "2026-12-18T10:10:17+00:00"
     },
     "turnier-neuenhagen-lk-2027-04-25": {
       "source": "nuliga",
       "date_start": "2027-04-25",
       "status": "unavailable",
-      "attempted_at": "2026-12-17T11:38:01+00:00"
+      "attempted_at": "2026-12-18T10:10:17+00:00"
     },
     "turnier-neuenhagen-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-15",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren",
@@ -293,9 +293,9 @@
     "turnier-neuenhagen-senior-2027": {
       "source": "nuliga",
       "date_start": "2027-06-18",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren 30",
@@ -390,9 +390,9 @@
     "turnier-roha-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-24",
-      "status": "current",
+      "status": "stale",
       "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "competitions": [
         {
           "name": "Herren 30",
@@ -432,8 +432,8 @@
     "turnier-ahlbeck-2027": {
       "source": "nuliga",
       "date_start": "2027-08-19",
-      "status": "current",
-      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "status": "stale",
+      "attempted_at": "2026-12-18T10:10:17+00:00",
       "checked_at": "2026-12-18T09:00:24+00:00",
       "competitions": [
         {
