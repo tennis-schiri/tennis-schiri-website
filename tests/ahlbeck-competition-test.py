@@ -45,5 +45,5 @@ for relative in ["index.html","turniere/index.html"]:
     assert "https://www.tennis.de/spielen/turniersuche.html#detail/889984" in card
     assert "Anmeldung demnächst" not in card
     assert "https://tvbb.liga.nu/cgi-bin/WebObjects/nuLigaTENDE.woa/wa/tournamentCalendar?date=2027-06-21&amp;federation=TVBB" in card
-    assert "Aktueller Stand auf tennis.de" in card
+    assert "21.06.2027, 18:00 Uhr" in card and "21.06.2027, 20:00 Uhr" in card
 print("ROHA 2027: six S-4 singles, verified official calendar, direct tournament link and both listings.")
