@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated_at": "2026-12-18T09:00:24+00:00",
+  "updated_at": "2026-12-18T09:05:04+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
@@ -237,27 +237,24 @@
     "turnier-neuenhagen-mixed-2027": {
       "source": "nuliga",
       "date_start": "2027-03-27",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T09:05:04+00:00",
       "competitions": [
         {
           "name": "Mixed 40",
           "type": "teams",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 2,
-          "confirmed": 1,
-          "pending": 1
+          "count": 1
         }
       ],
       "singles": 0,
-      "teams": 2
+      "teams": 1,
+      "capture": "manual"
     },
     "turnier-neuenhagen-lk-2027-04-24": {
       "source": "nuliga",
@@ -274,210 +271,163 @@
     "turnier-neuenhagen-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-15",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T09:05:04+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         }
       ],
       "singles": 0,
-      "teams": 0
+      "teams": 0,
+      "capture": "manual"
     },
     "turnier-neuenhagen-senior-2027": {
       "source": "nuliga",
       "date_start": "2027-06-18",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T09:05:04+00:00",
       "competitions": [
         {
           "name": "Herren 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 40",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 50",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 55",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 60",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 65",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 70",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 75",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 80",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 40",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 50",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 55",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 60",
           "type": "singles",
-          "count": 2,
-          "confirmed": 1,
-          "pending": 1
+          "count": 1
         },
         {
           "name": "Damen 65",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 70",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 75",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         }
       ],
-      "singles": 2,
-      "teams": 0
+      "singles": 1,
+      "teams": 0,
+      "capture": "manual"
     },
     "turnier-roha-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-24",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:05:04+00:00",
+      "attempted_at": "2026-12-18T09:05:04+00:00",
       "competitions": [
         {
           "name": "Herren 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 40",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 50",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 60",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 50",
           "type": "singles",
-          "count": 1,
-          "confirmed": 1,
-          "pending": 0
+          "count": 1
         }
       ],
       "singles": 1,
-      "teams": 0
+      "teams": 0,
+      "capture": "manual"
     },
     "turnier-ahlbeck-2027": {
       "source": "nuliga",
