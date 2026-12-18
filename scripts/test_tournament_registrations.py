@@ -106,6 +106,11 @@ class RegistrationsTest(unittest.TestCase):
         self.assertTrue(any(e["source"]=="nk4" for e in actual))
         self.assertTrue(any(e["source"]=="nuliga" for e in actual))
         self.assertFalse(any(e["id"].startswith("regelworkshop") for e in actual))
+    def test_ahlbeck_uses_shared_tvbb_login(self):
+        events = {e["id"]: e for e in catalogue(date(2026, 12, 18))}
+        self.assertEqual(events["turnier-ahlbeck-2027"]["portal"], "tvbb.liga.nu")
+        self.assertEqual({e["portal"] for e in events.values() if e["source"] == "nuliga"}, {"tvbb.liga.nu"})
+
     def test_no_past_events(self):
         self.assertTrue(all(e["date"]>=date(2027,1,1) for e in catalogue(date(2027,1,1))))
 

@@ -24,7 +24,7 @@ from selenium.webdriver.support.ui import WebDriverWait
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public/data/tournament-registrations.json"
-PORTALS = {"tvbb.liga.nu", "tmv.liga.nu"}
+PORTALS = {"tvbb.liga.nu"}
 IDENTITY = "tende-id.liga.nu"
 APP = "tende-apps.liga.nu"
 APP_HOSTS = PORTALS | {IDENTITY, APP}
@@ -184,7 +184,7 @@ def catalogue(today):
             result.append(dict(id=event_id, date=start, source="nk4", url=url, title=title))
         else:
             club = club_alias(c.get("club_contains") or venue)
-            portal = "tmv.liga.nu" if club == "ahlbeck" else "tvbb.liga.nu"
+            portal = "tvbb.liga.nu"
             result.append(dict(id=event_id, date=start, source="nuliga", club=club, portal=portal,
                                titles=[norm(t) for t in (c.get("title_contains") or [title])], title=title))
     if len({x["id"] for x in result}) != len(result):

@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updated_at": "2026-12-17T11:38:01+00:00",
+  "updated_at": "2026-12-18T09:00:24+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "stale",
-      "checked_at": "2026-12-17T07:16:00+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T09:00:24+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 12
+          "count": 15
         },
         {
           "name": "Damen",
@@ -55,7 +55,7 @@
           "count": 7
         }
       ],
-      "singles": 30,
+      "singles": 33,
       "teams": 7,
       "capture": "manual"
     },
@@ -63,8 +63,8 @@
       "source": "nk4",
       "date_start": "2026-12-29",
       "status": "current",
-      "checked_at": "2026-12-17T11:38:01+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "checked_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T09:00:24+00:00",
       "competitions": [
         {
           "name": "Mädchen U12",
@@ -99,7 +99,7 @@
         {
           "name": "Jungen U14",
           "type": "singles",
-          "count": 2
+          "count": 3
         },
         {
           "name": "Jungen U16",
@@ -117,156 +117,122 @@
           "count": 3
         }
       ],
-      "singles": 7,
+      "singles": 8,
       "teams": 0
     },
     "turnier-bad-saarow-2027-01-30": {
       "source": "nuliga",
       "date_start": "2027-01-30",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T09:00:24+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 3,
-          "confirmed": 3,
-          "pending": 0
+          "count": 3
         },
         {
           "name": "Damen",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U18 männlich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 männlich",
           "type": "singles",
-          "count": 1,
-          "confirmed": 1,
-          "pending": 0
+          "count": 1
         },
         {
           "name": "U18 weiblich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 weiblich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 1,
-          "confirmed": 1,
-          "pending": 0
+          "count": 1
         }
       ],
       "singles": 4,
-      "teams": 1
+      "teams": 1,
+      "capture": "manual"
     },
     "turnier-bad-saarow-2027-02-06": {
       "source": "nuliga",
       "date_start": "2027-02-06",
-      "status": "stale",
-      "checked_at": "2026-12-14T07:50:34+00:00",
-      "attempted_at": "2026-12-17T11:38:01+00:00",
+      "status": "current",
+      "checked_at": "2026-12-18T09:00:24+00:00",
+      "attempted_at": "2026-12-18T09:00:24+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 2,
-          "confirmed": 2,
-          "pending": 0
+          "count": 2
         },
         {
           "name": "Damen",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Herren 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Damen 30",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U18 männlich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 männlich",
           "type": "singles",
-          "count": 1,
-          "confirmed": 1,
-          "pending": 0
+          "count": 1
         },
         {
           "name": "U18 weiblich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "U14 weiblich",
           "type": "singles",
-          "count": 0,
-          "confirmed": 0,
-          "pending": 0
+          "count": 0
         },
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 1,
-          "confirmed": 1,
-          "pending": 0
+          "count": 1
         }
       ],
       "singles": 3,
-      "teams": 1
+      "teams": 1,
+      "capture": "manual"
     },
     "turnier-neuenhagen-mixed-2027": {
       "source": "nuliga",
@@ -516,8 +482,114 @@
     "turnier-ahlbeck-2027": {
       "source": "nuliga",
       "date_start": "2027-08-19",
-      "status": "unavailable",
-      "attempted_at": "2026-12-17T11:38:01+00:00"
+      "status": "current",
+      "attempted_at": "2026-12-18T09:00:24+00:00",
+      "checked_at": "2026-12-18T09:00:24+00:00",
+      "competitions": [
+        {
+          "name": "Herren 30",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren 30 Doppel",
+          "type": "teams",
+          "count": 0
+        },
+        {
+          "name": "Herren 40",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Herren 50",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren 55",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Herren 60",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Herren 60 Doppel",
+          "type": "teams",
+          "count": 0
+        },
+        {
+          "name": "Herren 65",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren 70",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Herren 75",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 30",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 30 Doppel",
+          "type": "teams",
+          "count": 0
+        },
+        {
+          "name": "Damen 40",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 50",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 55",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 60",
+          "type": "singles",
+          "count": 1
+        },
+        {
+          "name": "Damen 60 Doppel",
+          "type": "teams",
+          "count": 0
+        },
+        {
+          "name": "Damen 65",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Damen 70",
+          "type": "singles",
+          "count": 0
+        },
+        {
+          "name": "Senioren Mixed 30",
+          "type": "teams",
+          "count": 0
+        }
+      ],
+      "singles": 4,
+      "teams": 0,
+      "capture": "manual"
     }
   }
 }
