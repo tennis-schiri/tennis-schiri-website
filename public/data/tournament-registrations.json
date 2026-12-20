@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T11:40:32+00:00",
+  "updated_at": "2026-12-20T20:36:22+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "stale",
-      "checked_at": "2026-12-20T11:37:00+00:00",
+      "status": "current",
+      "checked_at": "2026-12-20T20:36:22+00:00",
       "attempted_at": "2026-12-20T11:40:32+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 15
+          "count": 17
         },
         {
           "name": "Damen",
@@ -55,7 +55,7 @@
           "count": 8
         }
       ],
-      "singles": 33,
+      "singles": 35,
       "teams": 8,
       "capture": "manual"
     },
