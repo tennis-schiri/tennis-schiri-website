@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "updated_at": "2026-12-20T10:46:35+00:00",
+  "updated_at": "2026-12-20T11:37:00+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:00:24+00:00",
+      "status": "current",
+      "checked_at": "2026-12-20T11:37:00+00:00",
       "attempted_at": "2026-12-20T10:46:35+00:00",
       "competitions": [
         {
@@ -52,11 +52,11 @@
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 7
+          "count": 8
         }
       ],
       "singles": 33,
-      "teams": 7,
+      "teams": 8,
       "capture": "manual"
     },
     "turnier-nk4-neuenhagen-2026-12-29": {
