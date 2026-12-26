@@ -15,6 +15,20 @@ require_once dirname(__DIR__).'/workshop-lib.php';
 function boEsc(mixed $value): string {
  return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+// Render HTTPS links from plain mail text while retaining HTML escaping.
+function boMailTextLinks(string $text): string {
+ $parts=preg_split('~(https://[^\s<>"\']+)~u',$text,-1,PREG_SPLIT_DELIM_CAPTURE);
+ if($parts===false)return boEsc($text);
+ $html='';
+ foreach($parts as $i=>$part){
+  if($i%2===0){$html.=boEsc($part);continue;}
+  $url=rtrim($part,'.!,;:?)]}');
+  if(filter_var($url,FILTER_VALIDATE_URL)!==false&&parse_url($url,PHP_URL_SCHEME)==='https'&&parse_url($url,PHP_URL_USER)===null&&parse_url($url,PHP_URL_PASS)===null){
+   $html.='<a href="'.boEsc($url).'" style="color:#22623d;font-weight:bold;text-decoration:underline;overflow-wrap:anywhere">'.boEsc($url).'</a>'.boEsc(substr($part,strlen($url)));
+  }else{$html.=boEsc($part);}
+ }
+ return $html;
+}
 function boPost(string $field, int $max=10000): string {
  $v=$_POST[$field]??'';
  return is_string($v) ? substr(trim($v),0,$max+1) : '';
@@ -246,7 +260,7 @@ function boMailContent(array $campaign,array $contact,bool $preview=false): arra
  $esc=static fn($value)=>boEsc($value);
  $htmlBody='';
  foreach(preg_split('/\R{2,}/u',trim($body))?:[] as $part) {
-  $htmlBody.='<p style="color:#315641;font-size:15px;line-height:1.8;margin:0 0 19px;">'.nl2br(preg_replace('/^\*\*([^*\r\n]+)\*\*$/mu','<strong>$1</strong>',$esc(trim($part)))??$esc(trim($part)),false).'</p>';
+  $htmlBody.='<p style="color:#315641;font-size:15px;line-height:1.8;margin:0 0 19px;">'.nl2br(preg_replace('/^\*\*([^*\r\n]+)\*\*$/mu','<strong>$1</strong>',boMailTextLinks(trim($part)))??boMailTextLinks(trim($part)),false).'</p>';
  }
  $link=(string)$campaign['tournament_url'];
  $button='';

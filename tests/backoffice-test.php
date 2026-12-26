@@ -37,6 +37,16 @@ boAssert(str_contains($html,'TEST / VORSCHAU'),'Test banner missing');
 boAssert(str_contains($html,'turniere@tennis-schiri.de'),'Sender contact missing');
 boAssert(str_contains($html,'https://tennis-schiri.de/turniere/#a'),'Event link missing');
 boAssert(str_contains($html,'ts-logo-dunkel.png'),'Approved brand logo missing');
+$linkText=boMailTextLinks("Link: https://example.com/join/abc?x=1&y=2.\n<script>alert(1)</script>");
+boAssert(str_contains($linkText,'href="https://example.com/join/abc?x=1&amp;y=2"'),'HTTPS URL not linked or not correctly escaped');
+boAssert(str_contains($linkText,'</a>.')&&str_contains($linkText,'&lt;script&gt;'),'Link punctuation or HTML escaping broken');
+boAssert(!str_contains(boMailTextLinks('javascript:alert(1)'),'href='),'Non-HTTPS link rendered');
+$withLinks=$row;$withLinks['notes']="TestFlight:\nhttps://example.com/join/test";
+$withLinks['guide_data']=boGuideFromPost(['guide_sections'=>['payment'],'guide_payment'=>"Zahlungslink:\nhttps://example.com/pay/abc"]);
+[, $linkPlain,$linkHtml]=boMailContent($withLinks,['name'=>'Alex Beispiel'],false);
+boAssert(str_contains($linkHtml,'href="https://example.com/join/test"')&&str_contains($linkPlain,'https://example.com/join/test'),'Mail notes URL missing');
+boAssert(str_contains($linkHtml,'href="https://example.com/pay/abc"')&&str_contains($linkPlain,'https://example.com/pay/abc'),'Payment guide URL missing');
+
 [,,$realHtml]=boMailContent($row,['name'=>'Max Beispiel'],false);
 boAssert(!str_contains($realHtml,'TEST / VORSCHAU'),'Test banner in real email');
 boAssert(!str_contains($realHtml,'Newsletter abbestellen'),'Organizational mails must not pretend to be opt-in newsletters');
