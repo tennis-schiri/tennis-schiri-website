@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updated_at": "2026-12-26T11:39:02+00:00",
+  "updated_at": "2026-12-26T12:08:31+00:00",
   "events": {
     "turnier-bad-saarow-2026-12-27": {
       "source": "nuliga",
       "date_start": "2026-12-27",
-      "status": "stale",
-      "checked_at": "2026-12-23T06:42:00+00:00",
-      "attempted_at": "2026-12-26T11:39:02+00:00",
+      "status": "current",
+      "checked_at": "2026-12-26T12:08:31+00:00",
+      "attempted_at": "2026-12-26T12:08:31+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 16
+          "count": 14
         },
         {
           "name": "Damen",
@@ -37,7 +37,7 @@
         {
           "name": "U14 männlich",
           "type": "singles",
-          "count": 10
+          "count": 8
         },
         {
           "name": "U18 weiblich",
@@ -47,7 +47,7 @@
         {
           "name": "U14 weiblich",
           "type": "singles",
-          "count": 4
+          "count": 3
         },
         {
           "name": "Mixed Aktive",
@@ -55,7 +55,7 @@
           "count": 7
         }
       ],
-      "singles": 33,
+      "singles": 28,
       "teams": 7,
       "capture": "manual"
     },
