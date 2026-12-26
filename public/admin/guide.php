@@ -100,7 +100,7 @@ function boGuideMailBlocks(array $campaign):array {
   foreach($items as $item){
    $value=$item['kind']==='url'?'<a href="'.boEsc($item['value']).'" style="font-weight:800;color:#22623d;text-decoration:underline">Spielplan/Details öffnen &#8599;</a>':nl2br(boMailTextLinks($item['value']),false);
    $html.='<tr><td style="padding:9px 18px 13px;border-bottom:1px solid #e1eadc"><p style="margin:0 0 4px;font-size:11px;font-weight:800;color:'.$fg.'">'.boEsc($item['label']).'</p><p style="margin:0;font-size:14px;line-height:1.65;color:#315440">'.$value.'</p></td></tr>';
-   $plain.=$item['label'].":\n".$item['value']."\n";
+   $plain.=$item['label'].":\n".boMailPlainLinks($item['value'])."\n";
   }
   $html.='</table>';
  }

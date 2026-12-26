@@ -41,6 +41,11 @@ $linkText=boMailTextLinks("Link: https://example.com/join/abc?x=1&y=2.\n<script>
 boAssert(str_contains($linkText,'href="https://example.com/join/abc?x=1&amp;y=2"'),'HTTPS URL not linked or not correctly escaped');
 boAssert(str_contains($linkText,'</a>.')&&str_contains($linkText,'&lt;script&gt;'),'Link punctuation or HTML escaping broken');
 boAssert(!str_contains(boMailTextLinks('javascript:alert(1)'),'href='),'Non-HTTPS link rendered');
+$namedLink=boMailTextLinks('[pay@example.com](https://example.com/pay/handle)');
+boAssert(str_contains($namedLink,'href="https://example.com/pay/handle"')&&str_contains($namedLink,'>pay@example.com</a>'),'Custom HTTPS link label not rendered');
+boAssert(boMailPlainLinks('[pay@example.com](https://example.com/pay/handle)')==='pay@example.com (https://example.com/pay/handle)','Plaintext link label formatting broken');
+boAssert(!str_contains(boMailTextLinks('[unsafe](javascript:alert(1))'),'href='),'Unsafe label destination linked');
+
 $withLinks=$row;$withLinks['notes']="TestFlight:\nhttps://example.com/join/test";
 $withLinks['guide_data']=boGuideFromPost(['guide_sections'=>['payment'],'guide_payment'=>"Zahlungslink:\nhttps://example.com/pay/abc"]);
 [, $linkPlain,$linkHtml]=boMailContent($withLinks,['name'=>'Alex Beispiel'],false);

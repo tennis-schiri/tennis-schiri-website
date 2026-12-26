@@ -15,19 +15,26 @@ require_once dirname(__DIR__).'/workshop-lib.php';
 function boEsc(mixed $value): string {
  return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-// Render HTTPS links from plain mail text while retaining HTML escaping.
+// Render HTTPS links or [label](https://...) from plain mail text while retaining HTML escaping.
 function boMailTextLinks(string $text): string {
- $parts=preg_split('~(https://[^\s<>"\']+)~u',$text,-1,PREG_SPLIT_DELIM_CAPTURE);
+ $parts=preg_split('~(\[[^\]\r\n]+\]\(https://[^\s<>"\')]+\)|https://[^\s<>"\']+)~u',$text,-1,PREG_SPLIT_DELIM_CAPTURE);
  if($parts===false)return boEsc($text);
  $html='';
  foreach($parts as $i=>$part){
   if($i%2===0){$html.=boEsc($part);continue;}
-  $url=rtrim($part,'.!,;:?)]}');
+  if(preg_match('~^\[([^\]\r\n]+)\]\((https://[^\s<>"\')]+)\)$~u',$part,$m)){
+   $label=$m[1];$url=$m[2];$tail='';
+  }else{
+   $url=rtrim($part,'.!,;:?)]}');$label=$url;$tail=substr($part,strlen($url));
+  }
   if(filter_var($url,FILTER_VALIDATE_URL)!==false&&parse_url($url,PHP_URL_SCHEME)==='https'&&parse_url($url,PHP_URL_USER)===null&&parse_url($url,PHP_URL_PASS)===null){
-   $html.='<a href="'.boEsc($url).'" style="color:#22623d;font-weight:bold;text-decoration:underline;overflow-wrap:anywhere">'.boEsc($url).'</a>'.boEsc(substr($part,strlen($url)));
+   $html.='<a href="'.boEsc($url).'" style="color:#22623d;font-weight:bold;text-decoration:underline;overflow-wrap:anywhere">'.boEsc($label).'</a>'.boEsc($tail);
   }else{$html.=boEsc($part);}
  }
  return $html;
+}
+function boMailPlainLinks(string $text): string {
+ return preg_replace('~\[([^\]\r\n]+)\]\((https://[^\s<>"\')]+)\)~u','$1 ($2)',$text)??$text;
 }
 function boPost(string $field, int $max=10000): string {
  $v=$_POST[$field]??'';
@@ -273,7 +280,7 @@ function boMailContent(array $campaign,array $contact,bool $preview=false): arra
  [$weatherHtml,$weatherPlain]=boWeatherMailBlocks($campaign);
  $warning=$preview?'<tr><td bgcolor="#fff0ce" style="padding:12px 18px;text-align:center;font-weight:bold;color:#5f4822">TEST / VORSCHAU – kein Versand an Teilnehmer</td></tr>':'';
  $html='<!doctype html><html lang="de"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'.$esc($subject).'</title></head><body style="margin:0;background:#f0f4ec;font-family:Arial,Helvetica,sans-serif;color:#183d2c"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background:#f0f4ec;padding:28px 10px"><tr><td align="center"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="width:100%;max-width:600px;background:#fff;border-radius:15px"><tr><td bgcolor="#15392b" style="background:#15392b;padding:24px 30px"><img src="https://tennis-schiri.de/assets/branding/ts-logo-dunkel.png?v=20261107-3" alt="Tennis-Schiri" width="240" style="display:block;width:240px;height:auto;max-width:100%;border:0;"></td></tr><tr><td bgcolor="#c8ef79" height="5" style="background:#c8ef79;font-size:1px;line-height:5px">&nbsp;</td></tr>'.$warning.'<tr><td style="padding:35px 32px 25px"><p style="margin:0 0 12px;font-size:11px;font-weight:800;letter-spacing:1.3px;color:#4b8a5e;">TURNIERINFORMATION</p><h1 style="margin:0 0 24px;color:#173b29;font-size:30px;line-height:1.15;">'.$esc($campaign['tournament_name']).'</h1><table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background:#f1f7e8;border:1px solid #daebd1;margin:0 0 25px"><tr><td style="padding:15px;vertical-align:top"><p style="font-size:10px;letter-spacing:1px;font-weight:800;color:#4c8258;margin:0 0 5px">TERMIN</p><p style="margin:0;font-size:15px;font-weight:800;color:#1c4830">'.$esc($campaign['tournament_date']).'</p></td><td style="padding:15px;vertical-align:top"><p style="font-size:10px;letter-spacing:1px;font-weight:800;color:#4c8258;margin:0 0 5px">SPIELORT</p><p style="margin:0;font-size:15px;font-weight:800;color:#1c4830">'.$esc($campaign['tournament_location']).'</p></td></tr></table>'.$htmlBody.$venueHtml.$guideHtml.$infoHtml.$weatherHtml.$button.'</td></tr><tr><td style="padding:23px 31px;background:#f5f9f0;border-top:1px solid #dfe8d9"><p style="margin:0;color:#5d735f;font-size:12px;line-height:1.8">Organisatorische Nachricht zu deiner Turnierteilnahme – kein Werbe-Newsletter.<br>Tennis-Schiri · Michael Wiedeck · Neuenhagen bei Berlin<br>Antworten: <a style="color:#2c6c44" href="mailto:turniere@tennis-schiri.de">turniere@tennis-schiri.de</a><br><a style="color:#2c6c44" href="https://tennis-schiri.de/impressum/">Impressum</a> · <a style="color:#2c6c44" href="https://tennis-schiri.de/datenschutz/">Datenschutz</a></p></td></tr></table></td></tr></table></body></html>';
- $plainBody=preg_replace('/^\*\*([^*\r\n]+)\*\*$/mu','$1',$body)??$body;
+ $plainBody=boMailPlainLinks(preg_replace('/^\*\*([^*\r\n]+)\*\*$/mu','$1',$body)??$body);
  $text=$subject."\n\n".$plainBody.$venuePlain.$guidePlain.$infoPlain.$weatherPlain."\n\n---\nOrganisatorische Nachricht zu deiner Turnierteilnahme – kein Werbe-Newsletter.\nTennis-Schiri · turniere@tennis-schiri.de\nImpressum: https://tennis-schiri.de/impressum/\nDatenschutz: https://tennis-schiri.de/datenschutz/\n";
  return [$subject,$text,$html];
 }
