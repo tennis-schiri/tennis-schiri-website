@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "updated_at": "2026-11-06",
+  "updated_at": "2026-12-28",
   "scope": "Ausgewählte anonymisierte Kennzahlen aus eigenen Turnierstatistiken",
-  "counting_note": "Teilnahmen sind Start-/Meldeeinträge, keine eindeutigen Personen. Matches beziehen sich auf die in der Tabelle als gespielt erfassten Partien. Die Jahresauswertung 2026 enthält nur bislang erfasste Turniere (letzter Eintrag: August 2026).",
+  "counting_note": "Teilnahmen sind Start-/Meldeeinträge, keine eindeutigen Personen. Matches beziehen sich auf die in der Tabelle als gespielt erfassten Partien. Die Jahresauswertung 2026 enthält nur bislang erfasste Turniere (letzter Eintrag: 27.12.2026).",
   "years": [
     {
       "year": 2022,
@@ -34,10 +34,10 @@
     },
     {
       "year": 2026,
-      "tournaments": 12,
-      "entries": 309,
-      "matches": 233,
-      "match_tiebreaks": 45,
+      "tournaments": 13,
+      "entries": 345,
+      "matches": 262,
+      "match_tiebreaks": 49,
       "partial": true
     }
   ],
@@ -49,17 +49,17 @@
   },
   "facts": [
     {
-      "value": "2.067",
+      "value": "2.103",
       "label": "Teilnahmen seit 2022",
       "detail": "Erfasste Starts bei den ausgewerteten Turnieren – nicht unterschiedliche Personen."
     },
     {
-      "value": "1.757",
+      "value": "1.786",
       "label": "erfasste Matches",
       "detail": "Aus den Turnierstatistiken der Jahre 2022 bis 2026."
     },
     {
-      "value": "74",
+      "value": "75",
       "label": "erfasste Veranstaltungen",
       "detail": "Turniertermine der Jahre 2022 bis 2026 in der Statistik."
     },
@@ -84,7 +84,7 @@
       "detail": "Höchster Einzelturnier-Wert in den ausgewerteten Jahresblättern."
     },
     {
-      "value": "309",
+      "value": "345",
       "label": "Teilnahmen im bisherigen Jahr 2026",
       "detail": "Noch kein abgeschlossenes Jahresergebnis."
     },
@@ -94,7 +94,7 @@
       "detail": "Erfasste Einzel-Teilnahmen in dieser AK, 2022–2026."
     },
     {
-      "value": "171",
+      "value": "177",
       "label": "Starts in der Jugend U14 (Jungen)",
       "detail": "Erfasste Einzel-Teilnahmen in dieser AK, 2022–2026."
     },
@@ -104,9 +104,9 @@
       "detail": "Erfasste Einzel-Teilnahmen in dieser AK, 2022–2026."
     },
     {
-      "value": "298",
+      "value": "302",
       "label": "Matches mit Match-Tiebreak",
-      "detail": "298 von 1.757 erfassten Matches (17,0 %), 2022–2026."
+      "detail": "302 von 1.786 erfassten Matches (16,9 %), 2022–2026."
     },
     {
       "value": "44",
@@ -129,34 +129,34 @@
       "detail": "62 von 352 Matches (17,6 %)."
     },
     {
-      "value": "45",
+      "value": "49",
       "label": "Match-Tiebreaks 2026 (Zwischenstand)",
-      "detail": "45 von 233 Matches (19,3 %)."
+      "detail": "49 von 262 Matches (18,7 %)."
     },
     {
-      "value": "1.504",
+      "value": "1.528",
       "label": "Männliche Turnierstarts",
-      "detail": "72,8 % aller 2.067 erfassten Teilnahmen, 2022–2026."
+      "detail": "72,7 % aller 2.103 erfassten Teilnahmen, 2022–2026."
     },
     {
-      "value": "563",
+      "value": "575",
       "label": "Weibliche Turnierstarts",
-      "detail": "27,2 % aller 2.067 erfassten Teilnahmen, 2022–2026."
+      "detail": "27,3 % aller 2.103 erfassten Teilnahmen, 2022–2026."
     },
     {
-      "value": "584",
+      "value": "593",
       "label": "Jugend-Teilnahmen",
-      "detail": "28,3 % aller 2.067 Starts entfielen auf Jugend-Konkurrenzen."
+      "detail": "28,2 % aller 2.103 Starts entfielen auf Jugend-Konkurrenzen."
     },
     {
-      "value": "1.483",
+      "value": "1.510",
       "label": "Erwachsenen-Teilnahmen",
-      "detail": "71,7 % aller 2.067 Starts entfielen auf Erwachsenen-Konkurrenzen."
+      "detail": "71,8 % aller 2.103 Starts entfielen auf Erwachsenen-Konkurrenzen."
     },
     {
-      "value": "164",
+      "value": "176",
       "label": "Teilnahmen in Mixed-Konkurrenzen",
-      "detail": "7,9 % der erfassten Starts. Nicht die Zahl der Paarungen."
+      "detail": "8,4 % der erfassten Starts. Nicht die Zahl der Paarungen."
     },
     {
       "value": "223",
@@ -169,39 +169,39 @@
       "detail": "Höchster erfasster Einzelturnierwert (Teilnahmen, keine Einzelpersonen)."
     },
     {
-      "value": "28,3 %",
+      "value": "28,2 %",
       "label": "Jugendanteil über fünf Jahre",
-      "detail": "584 von 2.067 erfassten Teilnahmen in Jugend-Konkurrenzen."
+      "detail": "593 von 2.103 erfassten Teilnahmen in Jugend-Konkurrenzen."
     },
     {
-      "value": "458",
+      "value": "470",
       "label": "Herren-Starts in offenen Einzeln",
-      "detail": "458 von 2.067 Turnierteilnahmen (22,2 %), 2022–2026."
+      "detail": "470 von 2.103 Turnierteilnahmen (22,3 %), 2022–2026."
     },
     {
-      "value": "393",
+      "value": "399",
       "label": "Junioren-Starts in Jugendkonkurrenzen",
-      "detail": "393 von 584 Jugendstarts (67,3 %), 2022–2026."
+      "detail": "399 von 593 Jugendstarts (67,3 %), 2022–2026."
     },
     {
-      "value": "191",
+      "value": "194",
       "label": "Juniorinnen-Starts in Jugendkonkurrenzen",
-      "detail": "191 von 584 Jugendstarts (32,7 %), 2022–2026."
+      "detail": "194 von 593 Jugendstarts (32,7 %), 2022–2026."
     },
     {
       "value": "620",
       "label": "Starts in AK 30+ (Einzel)",
-      "detail": "620 von 2.067 Starts (30,0 %), ohne Doppel/Mixed."
+      "detail": "620 von 2.103 Starts (29,5 %), ohne Doppel/Mixed."
     },
     {
-      "value": "164",
+      "value": "176",
       "label": "Mixed-Teilnahmen seit 2022",
-      "detail": "164 von 2.067 Starts (7,9 %). Gezählt werden Starts, keine Paare."
+      "detail": "176 von 2.103 Starts (8,4 %). Gezählt werden Starts, keine Paare."
     },
     {
-      "value": "92",
+      "value": "104",
       "label": "Mixed-Teilnahmen 2026",
-      "detail": "92 von 309 Starts (29,8 %), bis zur bisherigen Datenerfassung."
+      "detail": "104 von 345 Starts (30,1 %), bis zur bisherigen Datenerfassung."
     },
     {
       "value": "223",
@@ -214,19 +214,19 @@
       "detail": "346 von 444 Turnierteilnahmen (77,9 %)."
     },
     {
-      "value": "98",
+      "value": "110",
       "label": "Weibliche Starts im Jahr 2026",
-      "detail": "98 von 309 Turnierteilnahmen (31,7 %), vorläufig."
+      "detail": "110 von 345 Turnierteilnahmen (31,9 %), vorläufig."
     },
     {
-      "value": "39",
+      "value": "43",
       "label": "Aufgaben von Matches (2024–2026)",
-      "detail": "39 von 1.075 gespielten Matches (3,6 %), nur 2024–2026 vergleichbar."
+      "detail": "43 von 1.104 gespielten Matches (3,9 %), nur 2024–2026 vergleichbar."
     },
     {
-      "value": "135",
+      "value": "137",
       "label": "Nichtantritte 2024–2026",
-      "detail": "135 von 1.210 Ansetzungen (11,2 %), nicht von gespielten Matches."
+      "detail": "137 von 1.241 Ansetzungen (11,0 %), nicht von gespielten Matches."
     },
     {
       "value": "26,0",
@@ -277,10 +277,10 @@
       {
         "year": 2026,
         "groups": {
-          "Aktive (Einzel)": 73,
+          "Aktive (Einzel)": 88,
           "AK 30+ (Einzel)": 79,
-          "Jugend (Einzel)": 27,
-          "Doppel & Mixed": 130
+          "Jugend (Einzel)": 36,
+          "Doppel & Mixed": 142
         }
       }
     ],
@@ -289,13 +289,13 @@
         "key": "H",
         "label": "Herren",
         "group": "Aktive (Einzel)",
-        "total": 458,
+        "total": 470,
         "by_year": [
           32,
           136,
           127,
           99,
-          64
+          76
         ]
       },
       {
@@ -328,26 +328,26 @@
         "key": "M14",
         "label": "Junioren U14",
         "group": "Jugend (Einzel)",
-        "total": 171,
+        "total": 177,
         "by_year": [
           12,
           64,
           36,
           48,
-          11
+          17
         ]
       },
       {
         "key": "MX Aktive",
         "label": "Mixed Aktive",
         "group": "Doppel & Mixed",
-        "total": 140,
+        "total": 152,
         "by_year": [
           0,
           0,
           0,
           72,
-          68
+          80
         ]
       },
       {
@@ -380,13 +380,13 @@
         "key": "D",
         "label": "Damen",
         "group": "Aktive (Einzel)",
-        "total": 99,
+        "total": 102,
         "by_year": [
           12,
           57,
           18,
           3,
-          9
+          12
         ]
       },
       {
@@ -406,13 +406,13 @@
         "key": "W14",
         "label": "Juniorinnen U14",
         "group": "Jugend (Einzel)",
-        "total": 70,
+        "total": 73,
         "by_year": [
           0,
           28,
           14,
           25,
-          3
+          6
         ]
       },
       {
@@ -699,30 +699,30 @@
       {
         "year": 2026,
         "genders": {
-          "male": 211,
-          "female": 98
+          "male": 235,
+          "female": 110
         },
         "ages": {
-          "adult": 282,
-          "youth": 27
+          "adult": 309,
+          "youth": 36
         },
         "gender_age": {
-          "male_adult": 187,
-          "female_adult": 95,
-          "male_youth": 24,
-          "female_youth": 3
+          "male_adult": 205,
+          "female_adult": 104,
+          "male_youth": 30,
+          "female_youth": 6
         },
         "formats": {
-          "singles": 179,
+          "singles": 203,
           "doubles": 38,
-          "mixed": 92
+          "mixed": 104
         },
         "match_types": {
-          "two_set": 180,
-          "match_tiebreak": 45,
-          "retired": 8,
-          "not_started": 20,
-          "scheduled": 253,
+          "two_set": 201,
+          "match_tiebreak": 49,
+          "retired": 12,
+          "not_started": 22,
+          "scheduled": 284,
           "combined_issues": null
         }
       }
