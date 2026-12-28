@@ -20,7 +20,12 @@ assertEvent(count($selectable)>0,'Keine zukünftigen Termine zur Auswahl vorhand
 $first=$selectable[0];
 assertEvent(str_starts_with($first['url'],'https://'),'Unsicherer Link');
 assertEvent($first['title']!=='' && $first['date']!=='' && $first['location']!=='','Leere Datenfelder');
-assertEvent(str_contains($first['url'],'tennis.de') || str_contains($first['url'],'tennis-schiri.de'),'Unerwartete Linkquelle');
+// NK4 has its own official registration site; validate the real host, not a substring.
+$allowedHosts=['tennis.de','www.tennis.de','tennis-schiri.de','www.tennis-schiri.de','www.nk4tour.com'];
+foreach($catalog as $event){
+ $host=strtolower((string)parse_url($event['url'],PHP_URL_HOST));
+ assertEvent(in_array($host,$allowedHosts,true),'Unerwartete Linkquelle: '.$host);
+}
 $selection=newsletterResolveSelection([$first['id']]);
 assertEvent(count($selection)===1 && $selection[0]['id']===$first['id'],'Checkbox-Auswahl nicht aufgelöst');
 assertEvent(newsletterResolveSelection(['ungültige-id-der-nicht-existiert'])===[],'Unbekannte ID akzeptiert');
