@@ -14,7 +14,10 @@ assertEvent(count(array_filter($catalog,fn($e)=>$e['type']==='turnier'))>=9,'Tur
 assertEvent(count(array_filter($catalog,fn($e)=>$e['type']==='veranstaltung'))>=1,'Workshops fehlen');
 $ids=array_column($catalog,'id');
 assertEvent(count($ids)===count(array_unique($ids)),'Doppelte IDs');
-$first=$catalog[0];
+// The catalog also contains past dates; only upcoming events can be newly selected.
+$selectable=newsletterSelectableEvents();
+assertEvent(count($selectable)>0,'Keine zukünftigen Termine zur Auswahl vorhanden');
+$first=$selectable[0];
 assertEvent(str_starts_with($first['url'],'https://'),'Unsicherer Link');
 assertEvent($first['title']!=='' && $first['date']!=='' && $first['location']!=='','Leere Datenfelder');
 assertEvent(str_contains($first['url'],'tennis.de') || str_contains($first['url'],'tennis-schiri.de'),'Unerwartete Linkquelle');
