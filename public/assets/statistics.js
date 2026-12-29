@@ -135,7 +135,7 @@
       const total = sum(rows,x=>x.genders.male+x.genders.female);
       const male = sum(rows,x=>x.genders.male), female = sum(rows,x=>x.genders.female);
       const adult = sum(rows,x=>x.ages.adult), youth = sum(rows,x=>x.ages.youth);
-      const periodLabel=period==='all'?'2022–2026':period+(period==='2026'?' (vorläufig)':'');
+      const periodLabel=period==='all'?'2022–2026':period+(baseYears.find(y=>y.year===Number(period))?.partial?' (vorläufig)':'');
       setText('stats-demo-period-a',periodLabel);setText('stats-demo-period-b',periodLabel);
       setText('stats-demo-male',number(male));setText('stats-demo-female',number(female));
       setText('stats-demo-adult',number(adult));setText('stats-demo-youth',number(youth));
@@ -236,7 +236,7 @@
       if(period==='all'){const comparableYears=selected.filter(row=>row.match_types?.retired!=null);const ret=comparableYears.reduce((n,row)=>n+row.match_types.retired,0);const mat=comparableYears.reduce((n,row)=>n+row.matches,0);const na=comparableYears.reduce((n,row)=>n+row.match_types.not_started,0);const an=comparableYears.reduce((n,row)=>n+row.match_types.scheduled,0);note='Aufgaben: '+number(ret)+' von '+number(mat)+' gespielten Matches ('+pct(ret,mat)+'). Nichtantritte: '+number(na)+' von '+number(an)+' Ansetzungen ('+pct(na,an)+'). Diese Angaben sind nur für die getrennt erfassten Jahre ab 2024 vergleichbar. Match-Tiebreaks: '+number(mtbs)+' von '+number(matches)+' gespielten Matches ('+pct(mtbs,matches)+').';}
       else if(period==='2023')note='2023 sind '+number(selected[0].match_types.combined_issues||0)+' Fälle unter „Aufg. / n.a.“ gemeinsam erfasst. Eine seriöse Aufteilung auf Aufgaben und Nichtantritte ist nicht möglich. Match-Tiebreaks: '+number(mtbs)+' von '+number(matches)+' gespielten Matches ('+pct(mtbs,matches)+').';
       else if(period==='2022')note='2022 wurden Aufgaben und Nichtantritte nicht separat ausgewiesen. Match-Tiebreaks: '+number(mtbs)+' von '+number(matches)+' gespielten Matches ('+pct(mtbs,matches)+').';
-      else note='Aufgaben beziehen sich auf gespielte Matches, Nichtantritte auf geplante Ansetzungen. Match-Tiebreaks: '+number(mtbs)+' von '+number(matches)+' gespielten Matches ('+pct(mtbs,matches)+').'+(period==='2026'?' 2026 ist noch vorläufig.':'');
+      else note='Aufgaben beziehen sich auf gespielte Matches, Nichtantritte auf geplante Ansetzungen. Match-Tiebreaks: '+number(mtbs)+' von '+number(matches)+' gespielten Matches ('+pct(mtbs,matches)+').'+(selected[0]?.partial?' '+selected[0].year+' ist noch vorläufig.':'');
       setText('stats-match-note',note);
     });
     populateDataTable('stats-match-year-table-body',combined.slice().reverse().map(row=>{
@@ -313,7 +313,7 @@
       setText('age-top-youth', bestYouth?number(bestYouth.value):'–');
       setText('age-top-youth-name', bestYouth?.label||'Keine Einträge');
       setText('age-senior-total', number(seniorTotal));
-      const context=year==='all'?'Von 2022 bis 2026':('Im Jahr '+year+(year==='2026'?' (Zwischenstand)':''));
+      const context=year==='all'?'Von 2022 bis 2026':('Im Jahr '+year+(data.years.find(item=>item.year===Number(year))?.partial?' (Zwischenstand)':''));
       const insight = bestSenior && bestYouth
         ? context+' führen bei den erfassten Senioren-Einzeln '+bestSenior.label+' ('+number(bestSenior.value)+' Starts), bei den Jugend-Einzeln '+bestYouth.label+' ('+number(bestYouth.value)+' Starts). Die Zahlen spiegeln die ausgeschriebenen Konkurrenzen und die Beteiligung an den ausgewerteten Turnieren wider, nicht eine allgemeine Beliebtheit der AK.'
         : context+' sind nicht für alle Altersklassen Einträge erfasst. Weniger Starts bedeuten nicht automatisch geringeres Interesse.';
