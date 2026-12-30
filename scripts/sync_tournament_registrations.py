@@ -5,6 +5,7 @@ Authenticated nuLiga reads use only the original login forms and tournament link
 exposed to the account. No participant records, raw pages, cookies or credentials
 are written or logged. A missing/ambiguous result is never interpreted as zero.
 """
+import argparse
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from datetime import datetime, date, timezone
 from pathlib import Path
 from urllib.parse import urlparse, urljoin, parse_qs
 from zoneinfo import ZoneInfo
+from registration_capture import CaptureError, retained_record, validate_capture
 
 import requests
 from bs4 import BeautifulSoup
@@ -37,6 +39,10 @@ CATEGORY_WORDS = re.compile(r"\b(?:Damen|Herren|Mixed|Senioren|Seniorinnen|Junio
 
 class ReadError(Exception):
     """Fixed diagnostic codes only; never raw request/driver messages."""
+
+def access_denied(exc):
+    return isinstance(exc, ReadError) and str(exc).startswith(("http_401_", "http_403_", "http_429_"))
+
 
 def compact(value):
     return " ".join((value or "").split())
@@ -443,11 +449,29 @@ def fail_record(event, previous, timestamp):
                 status="unavailable", attempted_at=timestamp)
 
 def main():
-    stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    parser = argparse.ArgumentParser(description="Turniermeldungen lesen oder autorisierte Summen übernehmen")
+    parser.add_argument("--mode", choices=("public", "capture", "authorized"), default="public")
+    args = parser.parse_args()
+    now = datetime.now(timezone.utc)
+    stamp = now.isoformat(timespec="seconds")
     today = datetime.now(ZoneInfo("Europe/Berlin")).date()
     events = catalogue(today)
-    old = json.loads(OUT.read_text()).get("events", {}) if OUT.exists() else {}
-    output = {e["id"]: fail_record(e, old.get(e["id"]), stamp) for e in events}
+    old_feed = json.loads(OUT.read_text()) if OUT.exists() else {}
+    old = old_feed.get("events", {})
+    output = {e["id"]: retained_record(e, old.get(e["id"]), now) for e in events}
+    if args.mode == "capture":
+        try:
+            captured = validate_capture(os.environ.get("REGISTRATION_CAPTURE", ""), events, old, now)
+        except CaptureError as exc:
+            print("CAPTURE_REJECTED", str(exc), flush=True)
+            return 2
+        output.update(captured)
+        for event_id, item in captured.items():
+            print("CAPTURE_OK", event_id, "singles", item["singles"], "teams", item["teams"], flush=True)
+    else:
+        for event in events:
+            if event["source"] == "nk4" or args.mode == "authorized":
+                output[event["id"]] = fail_record(event, old.get(event["id"]), stamp)
     failures = 0
     def success(event, rows):
         output[event["id"]] = record(event, rows, stamp)
@@ -458,10 +482,10 @@ def main():
         reason = str(exc) if isinstance(exc, ReadError) else type(exc).__name__
         print("UNAVAILABLE", event["id"], reason, flush=True)
     for event in events:
-        if event["source"] == "nk4":
+        if args.mode != "capture" and event["source"] == "nk4":
             try: success(event, nk4_counts(event))
             except Exception as exc: failed(event, exc)
-    for portal in sorted({e["portal"] for e in events if e["source"]=="nuliga"}):
+    for portal in sorted({e["portal"] for e in events if args.mode == "authorized" and e["source"]=="nuliga"}):
         subset = [e for e in events if e["source"]=="nuliga" and e["portal"]==portal]
         with requests.Session() as s:
             s.headers["User-Agent"] = "Mozilla/5.0 (compatible; TennisSchiri-ReadOnly/1.0)"
@@ -471,6 +495,7 @@ def main():
                 for e in subset: failed(e,exc)
                 continue
             links = {}
+            denied = None
             for club, year in sorted({(e["club"],e["date"].year) for e in subset}):
                 group = [e for e in subset if e["club"]==club and e["date"].year==year]
                 try:
@@ -479,10 +504,20 @@ def main():
                 except Exception as exc:
                     reason = str(exc) if isinstance(exc, ReadError) else type(exc).__name__
                     for e in group: print("GROUP_UNAVAILABLE",e["id"],reason,flush=True)
+                    if access_denied(exc):
+                        denied = exc
+                        break
                     # Refresh the personal portal before the next group without trying alternate credentials.
-                    try: page = get_page(s,"https://"+portal+"/",portal)
-                    except Exception: pass
+                    try:
+                        page = get_page(s,"https://"+portal+"/",portal)
+                    except Exception as refresh_exc:
+                        if access_denied(refresh_exc):
+                            denied = refresh_exc
+                            break
             for event in subset:
+                if denied:
+                    failed(event, denied)
+                    continue
                 if event["id"] not in links:
                     failed(event,ReadError("tournament_not_available"));continue
                 # Isolate application state between tournaments. On transient
@@ -495,6 +530,10 @@ def main():
                         success(event,rows)
                         break
                     except Exception as exc:
+                        if access_denied(exc):
+                            denied = exc
+                            failed(event,exc)
+                            break
                         if attempt == 1:
                             failed(event,exc)
                         else:
@@ -503,11 +542,16 @@ def main():
                     finally:
                         if driver:
                             driver.quit()
+    if args.mode == "public":
+        print("NULIGA_PAUSED: Kein automatischer Abruf; autorisierte Erfassung verwenden.", flush=True)
     result = {"version":1,"updated_at":stamp,"events":output}
+    if old_feed.get("version") == 1 and output == old:
+        result = old_feed
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     tmp.replace(OUT)
-    print("SUMMARY",len(events),"checked",len(events)-failures,"current",failures,"unavailable_or_stale",flush=True)
+    current = sum(item["status"] == "current" for item in output.values())
+    print("SUMMARY", args.mode, len(events), "events", current, "current", len(events)-current, "unavailable_or_stale", failures, "failed_attempts", flush=True)
     # Failures do not erase earlier values; the published status explicitly marks them.
     return 0
 

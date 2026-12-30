@@ -1,7 +1,12 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from datetime import date
 from pathlib import Path
+from tempfile import TemporaryDirectory
+import json
+import os
+import sys
+import sync_tournament_registrations as sync
 from sync_tournament_registrations import catalogue, parse_nuliga, ReadError, record, fail_record, request
 from build_newsletter_events import tournament_rows
 
@@ -71,6 +76,32 @@ class RegistrationsTest(unittest.TestCase):
         with self.assertRaisesRegex(ReadError, r"^http_403_tvbb\.liga\.nu$"):
             request(session, "GET", "https://tvbb.liga.nu/private?session=redacted", {"tvbb.liga.nu"})
         session.request.assert_called_once()
+    def test_public_mode_never_uses_blocked_nuliga_login(self):
+        old = record(self.event, parse_nuliga(CARDS), self.stamp)
+        old["attempted_at"] = self.stamp
+        feed = {"version":1,"updated_at":self.stamp,"events":{self.event["id"]:old}}
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"feed.json"
+            out.write_text(json.dumps(feed))
+            with patch.object(sync, "OUT", out), patch.object(sync, "catalogue", return_value=[self.event]), patch.object(sync, "login") as login, patch.object(sync.requests, "Session") as session, patch.object(sys, "argv", ["sync", "--mode", "public"]):
+                self.assertEqual(sync.main(), 0)
+                login.assert_not_called()
+                session.assert_not_called()
+            item = json.loads(out.read_text())["events"][self.event["id"]]
+            self.assertEqual(item["checked_at"], self.stamp)
+            self.assertEqual(item["attempted_at"], self.stamp)
+            self.assertEqual(item["status"], "stale")
+            self.assertEqual(item["singles"], 16)
+
+    def test_capture_invalid_batch_leaves_file_untouched(self):
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/"feed.json"
+            original = '{"version":1,"updated_at":"2026-12-09T09:17:24Z","events":{}}'
+            out.write_text(original)
+            with patch.object(sync, "OUT", out), patch.object(sync, "catalogue", return_value=[self.event]), patch.dict(os.environ, {"REGISTRATION_CAPTURE":"{}"}), patch.object(sys, "argv", ["sync", "--mode", "capture"]):
+                self.assertEqual(sync.main(), 2)
+            self.assertEqual(out.read_text(), original)
+
     def test_confirmed_and_pending(self):
         rows=parse_nuliga(CARDS)
         self.assertEqual(len(rows),9)

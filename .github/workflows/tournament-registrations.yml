@@ -4,12 +4,27 @@ on:
   schedule:
     - cron: '15 5 * * *'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Abgleichart: öffentlich, geprüfte Summen, oder freigegebener nuLiga-Zugriff'
+        type: choice
+        default: public
+        options:
+          - public
+          - capture
+          - authorized
+      capture:
+        description: 'Nur bei capture: JSON-Summen (keine Roh-CSV, Namen oder Zugangsdaten)'
+        type: string
+        required: false
   push:
     branches: [main]
     paths:
       - '.github/workflows/tournament-registrations.yml'
       - 'scripts/sync_tournament_registrations.py'
       - 'scripts/test_tournament_registrations.py'
+      - 'scripts/registration_capture.py'
+      - 'scripts/test_registration_capture.py'
       - 'scripts/nuliga-events.json'
       - 'public/turniere/index.html'
 
@@ -27,6 +42,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      REGISTRATION_MODE: ${{ inputs.mode || 'public' }}
     steps:
       - name: Aktuellen Stand aus main abrufen
         uses: actions/checkout@v7
@@ -39,12 +56,23 @@ jobs:
       - name: Abhängigkeiten installieren
         run: python -m pip install 'requests>=2.32,<3' 'beautifulsoup4>=4.12,<5' 'selenium>=4.30,<5'
       - name: Zählweise und Fehlerbehandlung testen
-        run: python -m unittest discover -s scripts -p 'test_tournament_registrations.py' -v
-      - name: Alle künftigen Turniere lesen (nur aggregierte Meldezahlen)
+        run: |
+          python -m unittest discover -s scripts -p 'test_tournament_registrations.py' -v
+          python -m unittest discover -s scripts -p 'test_registration_capture.py' -v
+      - name: Öffentliche Quellen prüfen und bestehende nuLiga-Stände erhalten
+        if: env.REGISTRATION_MODE == 'public'
+        run: python scripts/sync_tournament_registrations.py --mode public
+      - name: Autorisiert erfasste Meldesummen prüfen und übernehmen
+        if: env.REGISTRATION_MODE == 'capture'
+        env:
+          REGISTRATION_CAPTURE: ${{ inputs.capture }}
+        run: python scripts/sync_tournament_registrations.py --mode capture
+      - name: nuLiga erst nach Freigabe des automatisierten Zugriffs erneut prüfen
+        if: env.REGISTRATION_MODE == 'authorized'
         env:
           NULIGA_USERNAME: ${{ secrets.NULIGA_USERNAME }}
           NULIGA_PASSWORD: ${{ secrets.NULIGA_PASSWORD }}
-        run: python scripts/sync_tournament_registrations.py
+        run: python scripts/sync_tournament_registrations.py --mode authorized
       - name: Öffentlichen Datenbestand prüfen
         run: python tests/tournament-registrations-test.py
       - name: Nur die geprüften aggregierten Daten speichern
@@ -84,21 +112,33 @@ jobs:
               raise SystemExit("Live-Meldedaten stimmen nicht mit dem geprüften Stand überein")
           print("Meldedaten live verifiziert:", len(actual["events"]), "Turniere")
           PY
-      - name: Abrufstatus getrennt vom Upload prüfen
+      - name: Abrufstatus getrennt vom Upload ausweisen
         run: |
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
+          mode = os.environ["REGISTRATION_MODE"]
           events = json.loads(Path("public/data/tournament-registrations.json").read_text())["events"]
           failed_sources = []
+          lines = ["## Turniermeldungen", "", f"Modus: **{mode}**. Live-Daten wurden separat verifiziert.", ""]
+          if mode == "public":
+              lines += ["**nuLiga-Automatik pausiert:** HTTP 403 beim letzten Zugriff. Der letzte echte Meldestand bleibt erhalten; ein neuer Abruf wird nicht vorgetäuscht.", ""]
+          elif mode == "capture":
+              lines += ["**Geprüfte Meldesummen übernommen.** Kein automatischer Zugriff auf nuLiga.", ""]
+          lines += ["| Quelle | Aktueller Stand (max. 36 h) | Alt oder nicht verfügbar |", "|---|---:|---:|"]
           for source in sorted({item["source"] for item in events.values()}):
               records = [item for item in events.values() if item["source"] == source]
               current = sum(item["status"] == "current" for item in records)
+              lines.append(f"| {source} | {current}/{len(records)} | {len(records)-current} |")
               print(f"{source}: {current}/{len(records)} aktuell")
               if current < len(records):
                   print(f"::warning::{source}: {len(records)-current} Turniere nicht aktuell; letzter verlässlicher Stand bleibt erhalten.")
-              if not current:
+              attempted = mode == "authorized" or (mode == "public" and source == "nk4")
+              if attempted and not current:
                   failed_sources.append(source)
+          if os.environ.get("GITHUB_STEP_SUMMARY"):
+              with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                  summary.write("\n".join(lines)+"\n")
           if failed_sources:
               raise SystemExit("Kein erfolgreicher Abruf für: " + ", ".join(failed_sources) + ". Daten-Upload wurde bereits verifiziert.")
           PY
