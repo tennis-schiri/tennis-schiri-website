@@ -28,6 +28,7 @@ on:
       - 'tests/nk4-event-test.py'
       - 'scripts/build_newsletter_events.py'
       - 'tests/sticky-header-test.py'
+      - 'tests/mobile-menu-accessibility-test.mjs'
       - 'public/assets/tennilo-logo.png'
       - 'public/assets/tennilo-icon.png'
       - 'tests/tennilo-branding-test.py'
@@ -95,6 +96,7 @@ jobs:
           node tests/privacy-consent-test.mjs
           python tests/tennilo-branding-test.py
           python tests/sticky-header-test.py
+          node tests/mobile-menu-accessibility-test.mjs
           node --check public/assets/home-refresh.js
           node tests/home-layout-test.mjs
           python tests/news-editorial-test.py
