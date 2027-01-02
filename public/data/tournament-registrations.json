@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "updated_at": "2026-12-30T12:46:11+00:00",
+  "updated_at": "2027-01-02T01:21:57+00:00",
   "events": {
     "turnier-bad-saarow-2027-01-30": {
       "source": "nuliga",
       "date_start": "2027-01-30",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 3
+          "count": 13
         },
         {
           "name": "Damen",
@@ -47,29 +47,29 @@
         {
           "name": "U14 weiblich",
           "type": "singles",
-          "count": 0
+          "count": 1
         },
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 1
+          "count": 3
         }
       ],
-      "singles": 4,
-      "teams": 1,
-      "capture": "manual"
+      "capture": "manual",
+      "singles": 15,
+      "teams": 3
     },
     "turnier-bad-saarow-2027-02-06": {
       "source": "nuliga",
       "date_start": "2027-02-06",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:00:24+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren",
           "type": "singles",
-          "count": 2
+          "count": 5
         },
         {
           "name": "Damen",
@@ -109,24 +109,24 @@
         {
           "name": "Mixed Aktive",
           "type": "teams",
-          "count": 1
+          "count": 2
         }
       ],
-      "singles": 3,
-      "teams": 1,
-      "capture": "manual"
+      "capture": "manual",
+      "singles": 6,
+      "teams": 2
     },
     "turnier-neuenhagen-mixed-2027": {
       "source": "nuliga",
       "date_start": "2027-03-27",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Mixed 40",
           "type": "teams",
-          "count": 0
+          "count": 3
         },
         {
           "name": "Mixed Aktive",
@@ -134,9 +134,9 @@
           "count": 1
         }
       ],
+      "capture": "manual",
       "singles": 0,
-      "teams": 1,
-      "capture": "manual"
+      "teams": 4
     },
     "turnier-neuenhagen-lk-2027-04-24": {
       "source": "nuliga",
@@ -153,9 +153,9 @@
     "turnier-neuenhagen-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-15",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren",
@@ -168,16 +168,16 @@
           "count": 0
         }
       ],
+      "capture": "manual",
       "singles": 0,
-      "teams": 0,
-      "capture": "manual"
+      "teams": 0
     },
     "turnier-neuenhagen-senior-2027": {
       "source": "nuliga",
       "date_start": "2027-06-18",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren 30",
@@ -265,16 +265,16 @@
           "count": 0
         }
       ],
+      "capture": "manual",
       "singles": 1,
-      "teams": 0,
-      "capture": "manual"
+      "teams": 0
     },
     "turnier-roha-open-2027": {
       "source": "nuliga",
       "date_start": "2027-06-24",
-      "status": "stale",
-      "checked_at": "2026-12-18T09:05:04+00:00",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren 30",
@@ -307,16 +307,16 @@
           "count": 1
         }
       ],
+      "capture": "manual",
       "singles": 1,
-      "teams": 0,
-      "capture": "manual"
+      "teams": 0
     },
     "turnier-ahlbeck-2027": {
       "source": "nuliga",
       "date_start": "2027-08-19",
-      "status": "stale",
-      "attempted_at": "2026-12-30T12:46:11+00:00",
-      "checked_at": "2026-12-18T09:00:24+00:00",
+      "status": "current",
+      "checked_at": "2027-01-02T01:21:57+00:00",
+      "attempted_at": "2027-01-02T01:21:57+00:00",
       "competitions": [
         {
           "name": "Herren 30",
@@ -419,9 +419,9 @@
           "count": 0
         }
       ],
+      "capture": "manual",
       "singles": 4,
-      "teams": 0,
-      "capture": "manual"
+      "teams": 0
     }
   }
 }
