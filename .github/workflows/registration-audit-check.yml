@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/registration-audit-check.yml'
+      - '.github/workflows/tournament-registrations.yml'
       - 'scripts/registration_audit.py'
       - 'scripts/test_registration_audit.py'
       - 'scripts/registration_capture.py'
