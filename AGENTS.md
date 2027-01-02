@@ -28,3 +28,8 @@
 - Relevante Prüfungen ab Repo-Root: `python3 tests/tournament-registrations-test.py`, `python3 tests/tournament-pagination-test.py`, `python3 tests/tournament-detail-test.py`, `python3 tests/sticky-header-test.py`, `python3 tests/rules-library-test.py`, `node tests/rules-reference-test.mjs`, `php tests/contact-form-test.php`. Je Änderung die passenden Tests und Voraussetzungen anhand aktueller Workflows auswählen. Kein automatischer Versand/Live-Zugriff zum Testen. Bei Meldeständen auch `scripts/test_registration_capture.py` und `scripts/test_tournament_registrations.py` berücksichtigen.
 - Bestehende automatisierte Instagram-/Meldungsabgleiche, Newsletter- und Anmeldeprozesse nicht unnötig ändern oder für Tests auslösen. Social-Planung getrennt von Website-Auslieferung halten.
 - Wenn der Nutzer Live-Veröffentlichung beauftragt: korrekte Zieladresse prüfen, Live-Workflow-Ergebnis und öffentlich ausgelieferte Seite/JSON verifizieren. Bei reiner Arbeits- oder Testanweisung bleibt Live unverändert.
+
+### Lesender Meldungs-Audit (Pilot 02.01.2027)
+- Vor neuer autorisierter Capture-Übernahme Vorschau gemäß `docs/tournament-registration-sync.md` nutzen; aggregierte Vorher-/Nachher-Werte und unplausible/fehlende Daten prüfen. `scripts/registration_audit.py` führt keine Datenänderung, Netzwerkabfrage oder Veröffentlichung aus.
+- Bei Live-Auftrag den tatsächlich ausgeführten Upload, Jobstatus und öffentlich ausgelieferten JSON-Stand prüfen. Ein `skipped`-Run ist kein Deployment; im Zweifel die Feed-Datei separat mit dem erwarteten Stand vergleichen.
+- Ergänzender lokaler Test: `python3 -m unittest discover -s scripts -p 'test_registration_audit.py' -v`.

@@ -1,0 +1,30 @@
+name: Meldungs-Audit prüfen (kein Upload)
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/registration-audit-check.yml'
+      - 'scripts/registration_audit.py'
+      - 'scripts/test_registration_audit.py'
+      - 'scripts/registration_capture.py'
+      - 'scripts/test_registration_capture.py'
+      - 'public/data/tournament-registrations.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Validierung und Audit nur lokal testen
+        run: |
+          python3 -m unittest discover -s scripts -p 'test_registration_capture.py' -v
+          python3 -m unittest discover -s scripts -p 'test_registration_audit.py' -v
+          python3 tests/tournament-registrations-test.py
