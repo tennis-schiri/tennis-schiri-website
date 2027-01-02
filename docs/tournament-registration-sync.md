@@ -112,3 +112,21 @@ python3 -m unittest discover -s scripts -p 'test_registration_capture.py' -v
 python3 -m unittest discover -s scripts -p 'test_registration_audit.py' -v
 python3 tests/tournament-registrations-test.py
 ```
+
+## Automatischer Übergangscheck vor dem Upload
+
+Der Workflow sichert die vorherige öffentliche JSON-Datei nach dem Checkout
+lokal und prüft nach dem Abgleich, aber vor Commit und FTP, den Übergang:
+
+```sh
+python3 scripts/registration_audit.py transition /pfad/zum/vorherigen-feed.json --mode public
+```
+
+Der Check trennt neue Beobachtungen von erhaltenen Werten, je Quelle.
+Er blockiert unter anderem verlorene zukünftige Turniere, fehlende zuvor
+bekannte Konkurrenzen, ältere/verlorene Beobachtungen, geänderte Summen
+ohne neue Erfassung und vermeintliche nuLiga-Abrufe während der Pause.
+Echte Meldungsrückgänge bei vollständiger, neuer Erfassung bleiben erlaubt.
+Vergangene Turniere dürfen regulär aus dem Feed verschwinden. Änderungen
+der Turnieridentität oder bewusst gestrichene Konkurrenzen sind gesondert
+zu prüfen. Der Check benötigt keine Zugangsdaten und keinen Netzabruf.

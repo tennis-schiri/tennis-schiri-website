@@ -7,7 +7,7 @@ import unittest
 from datetime import timedelta
 from pathlib import Path
 
-from registration_audit import compare_feeds, preview_capture
+from registration_audit import audit_transition, compare_feeds, preview_capture
 from registration_capture import CaptureError, validate_capture
 from test_registration_capture import EVENTS, NOW, ID, OTHER, ROWS, snapshot
 
@@ -65,6 +65,36 @@ class RegistrationAuditTests(unittest.TestCase):
         self.assertEqual(report["differences"][ID]["before"]["status"], "stale")
         self.assertEqual(report["differences"][ID]["after"]["status"], "current")
         self.assertEqual(report["differences"][ID]["competition_changes"], [])
+
+    def test_transition_honest_retention_and_new_capture(self):
+        old = {"events": self.old}
+        today = NOW.date()
+        retained = copy.deepcopy(old)
+        retained["events"][ID]["status"] = "stale"
+        result = audit_transition(old, retained, "public", today)
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["sources"]["nuliga"]["new_observations"], 0)
+        new = {"events": validate_capture(raw({ID: snapshot()}), EVENTS, self.old, NOW)}
+        self.assertTrue(audit_transition(old, new, "capture", today)["ok"])
+        self.assertFalse(audit_transition(old, new, "public", today)["ok"])
+
+    def test_transition_rejects_lost_category_and_unverified_count(self):
+        old = {"events": self.old}
+        new = {"events": validate_capture(raw({ID: snapshot()}), EVENTS, self.old, NOW)}
+        new["events"][ID]["competitions"].pop()
+        self.assertFalse(audit_transition(old, new, "authorized", NOW.date())["ok"])
+        changed = copy.deepcopy(old)
+        changed["events"][ID]["competitions"][0]["count"] += 1
+        self.assertFalse(audit_transition(old, changed, "public", NOW.date())["ok"])
+
+    def test_transition_rejects_missing_future_event_and_observation_loss(self):
+        old = {"events": self.old}
+        self.assertFalse(audit_transition(old, {"events": {}}, "public", NOW.date())["ok"])
+        self.assertTrue(audit_transition(old, {"events": {}}, "public",
+                                         NOW.date() + timedelta(days=100))["ok"])
+        new = copy.deepcopy(old)
+        del new["events"][ID]["checked_at"]
+        self.assertFalse(audit_transition(old, new, "public", NOW.date())["ok"])
 
     def test_cli_mismatch_and_match_are_read_only(self):
         script = Path(__file__).with_name("registration_audit.py")

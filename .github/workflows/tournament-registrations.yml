@@ -24,6 +24,8 @@ on:
       - 'scripts/sync_tournament_registrations.py'
       - 'scripts/test_tournament_registrations.py'
       - 'scripts/registration_capture.py'
+      - 'scripts/registration_audit.py'
+      - 'scripts/test_registration_audit.py'
       - 'scripts/test_registration_capture.py'
       - 'scripts/nuliga-events.json'
       - 'public/turniere/index.html'
@@ -59,6 +61,9 @@ jobs:
         run: |
           python -m unittest discover -s scripts -p 'test_tournament_registrations.py' -v
           python -m unittest discover -s scripts -p 'test_registration_capture.py' -v
+          python -m unittest discover -s scripts -p 'test_registration_audit.py' -v
+      - name: Vorherigen Meldestand lokal sichern
+        run: cp public/data/tournament-registrations.json "$RUNNER_TEMP/registrations-before.json"
       - name: Öffentliche Quellen prüfen und bestehende nuLiga-Stände erhalten
         if: env.REGISTRATION_MODE == 'public'
         run: python scripts/sync_tournament_registrations.py --mode public
@@ -75,6 +80,13 @@ jobs:
         run: python scripts/sync_tournament_registrations.py --mode authorized
       - name: Öffentlichen Datenbestand prüfen
         run: python tests/tournament-registrations-test.py
+      - name: Änderungen und tatsächliche neue Erfassungen prüfen
+        run: |
+          python scripts/registration_audit.py transition "$RUNNER_TEMP/registrations-before.json" --mode "$REGISTRATION_MODE" > "$RUNNER_TEMP/registration-transition.json" || {
+            cat "$RUNNER_TEMP/registration-transition.json"
+            exit 1
+          }
+          cat "$RUNNER_TEMP/registration-transition.json"
       - name: Nur die geprüften aggregierten Daten speichern
         run: |
           git config user.name "Tennis-Schiri Meldedienst"
@@ -119,22 +131,26 @@ jobs:
           from pathlib import Path
           mode = os.environ["REGISTRATION_MODE"]
           events = json.loads(Path("public/data/tournament-registrations.json").read_text())["events"]
+          transition = json.loads((Path(os.environ["RUNNER_TEMP"]) / "registration-transition.json").read_text())
           failed_sources = []
           lines = ["## Turniermeldungen", "", f"Modus: **{mode}**. Live-Daten wurden separat verifiziert.", ""]
           if mode == "public":
               lines += ["**nuLiga-Automatik pausiert:** HTTP 403 beim letzten Zugriff. Der letzte echte Meldestand bleibt erhalten; ein neuer Abruf wird nicht vorgetäuscht.", ""]
           elif mode == "capture":
               lines += ["**Geprüfte Meldesummen übernommen.** Kein automatischer Zugriff auf nuLiga.", ""]
-          lines += ["| Quelle | Aktueller Stand (max. 36 h) | Alt oder nicht verfügbar |", "|---|---:|---:|"]
+          lines += ["| Quelle | Neu erfasst | Erhalten | Aktuell (max. 36 h) | Alt oder nicht verfügbar |", "|---|---:|---:|---:|---:|"]
           for source in sorted({item["source"] for item in events.values()}):
               records = [item for item in events.values() if item["source"] == source]
               current = sum(item["status"] == "current" for item in records)
-              lines.append(f"| {source} | {current}/{len(records)} | {len(records)-current} |")
-              print(f"{source}: {current}/{len(records)} aktuell")
+              stats = transition["sources"][source]
+              observed = stats["new_observations"]
+              retained = stats["retained"]
+              lines.append(f"| {source} | {observed} | {retained} | {current}/{len(records)} | {len(records)-current} |")
+              print(f"{source}: {observed} neu erfasst, {retained} erhalten, {current}/{len(records)} aktuell")
               if current < len(records):
                   print(f"::warning::{source}: {len(records)-current} Turniere nicht aktuell; letzter verlässlicher Stand bleibt erhalten.")
               attempted = mode == "authorized" or (mode == "public" and source == "nk4")
-              if attempted and not current:
+              if attempted and not observed:
                   failed_sources.append(source)
           if os.environ.get("GITHUB_STEP_SUMMARY"):
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
