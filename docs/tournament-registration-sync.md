@@ -67,3 +67,48 @@ innerhalb der Stapelübernahme ungültig ist.
 Ein vollständig automatischer nuLiga-Abruf bleibt von einem freigegebenen
 technischen Zugangsweg abhängig. Der Browser-/CSV-Weg ist eine
 operatorgestützte Datenerfassung, keine automatische Kontenanmeldung.
+
+## Lesende Vorschau und Veröffentlichungskontrolle (Pilot)
+
+Das neue Audit-Skript verändert keine Dateien und ruft weder nuLiga noch
+GitHub Actions noch FTP auf. Eingaben sind ausschließlich aggregierte
+Capture-Daten oder die bereits öffentliche JSON-Struktur, keine Rohlisten.
+
+```sh
+# Vor einer autorisierten Capture-Übernahme (bestehende Python-Abhängigkeiten
+# wie im Meldungsworkflow installieren, falls noch nicht vorhanden):
+python3 scripts/registration_audit.py preview /pfad/zur/capture.json
+
+# Zwei lokal vorliegende öffentliche JSON-Stände vergleichen:
+python3 scripts/registration_audit.py compare /pfad/zur/live-meldedatei.json
+
+# Bei Bedarf einen anderen erwarteten JSON-Stand angeben:
+python3 scripts/registration_audit.py --expected /pfad/zum/commit-stand.json compare /pfad/zur/live-meldedatei.json
+```
+
+Die Vorschau nutzt den bestehenden Capture-Validator und kanonischen
+Turnierkatalog. Sie zeigt vorher/nachher und Änderungen je Konkurrenz;
+fehlende Basiswerte werden nicht als 0 interpretiert. Ein gleicher
+Erfassungszeitpunkt, doppelte oder unvollständige Daten werden abgelehnt.
+Der Vergleich verlangt vollständige JSON-Gleichheit einschließlich Status
+und Zeitstempeln (Exit 0 = gleich, 1 = abweichend, 2 = Eingabefehler).
+Der Wert in GitHub ist kein neuer Abruf aus nuLiga.
+
+**Konkreter Rückfalltest vom 02.01.2027:** GitHub hatte einen validierten
+manual-Capture-Stand von 02:21:57 MEZ; Live lieferte noch den Stand vom
+30.12.2026. Der Live-Run 53229023349 war `skipped`. Ein direkter Commit
+auf die Feed-Datei löst den Meldungsworkflow nicht aus und der Voll-Deploy
+benötigt seine dokumentierte Freigabe/Markierung. Nicht direkt auf main
+speichern, wenn die Veröffentlichung über den Capture-Workflow beauftragt
+ist. Den dokumentierten Workflow verwenden; Run-Konklusion und eine
+frisch geladene öffentliche JSON-Datei nach dem Upload prüfen. Kein
+erneuter technischer nuLiga-Abruf auf Verdacht. Die statische
+Schema-Prüfung und das Audit ersetzen nicht den bestätigten Quellenzugang.
+
+Lokale Prüfungen ohne Netzwerk:
+
+```sh
+python3 -m unittest discover -s scripts -p 'test_registration_capture.py' -v
+python3 -m unittest discover -s scripts -p 'test_registration_audit.py' -v
+python3 tests/tournament-registrations-test.py
+```
