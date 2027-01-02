@@ -82,6 +82,7 @@ class CaptureTests(unittest.TestCase):
         self.assertEqual(aged["checked_at"], old["checked_at"])
         self.assertEqual(aged["attempted_at"], old["attempted_at"])
         self.assertEqual(aged["competitions"], old["competitions"])
+        self.assertEqual((aged["singles"], aged["teams"]), (old["singles"], old["teams"]))
         missing = retained_record(EVENTS[1], None, NOW)
         self.assertEqual(missing["status"], "unavailable")
         self.assertNotIn("attempted_at", missing)
